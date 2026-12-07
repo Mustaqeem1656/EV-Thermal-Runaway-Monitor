@@ -1,0 +1,33 @@
+﻿# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Node / frontend build
+node_modules/
+dist/
+
+# Large AI model files (too big for GitHub)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+**/models/**/merged*/
+**/models/backup*/
+**/checkpoint-*/
+
+# Generated data and databases
+*.parquet
+**/chroma*/
+*.sqlite
+*.db
+
+# Misc
+.env
+.DS_Store
+Thumbs.db
+
+# Trained classifier files (large; regenerate with: python -m ml.train_classifier)
+*.joblib

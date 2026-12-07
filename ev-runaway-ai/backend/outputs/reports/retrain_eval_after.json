@@ -1,0 +1,545 @@
+{
+  "label": "after",
+  "model": "C:\\Users\\Mustaqeem\\Github\\EV Thermal Runaway Monitor\\ev-runaway-ai\\backend\\models\\qwen_merged",
+  "evidence_line": true,
+  "heldout": {
+    "samples": [
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.73,
+        "report": "STATUS: UNCERTAIN - HIGH\nWHAT IS HAPPENING: Two runaway stages have been seen (swelling, then venting), but the hot stage has not started. Cell 2 is swollen: the flex sensor reads 21.0 % (peak 22.5 % in the last 2 min). Venting hiss of 12 s was heard in the last 2 min; it is quiet now. There is no abnormal heating: temperature is stable at 28.9 C on the hottest cell. Temperatures are 28.5/28.9/28.8 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested overheating, but the sensors do not show heating, so this is not confirmed. The readings fit swelling followed by venting, before the hot stage.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Ventilate the area and keep ignition sources away. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest. Check for bulging and leaks.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.27 because it disagrees with the sensor evidence"
+      },
+      {
+        "category": "noisy_stable",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.3,
+        "report": "STATUS: MEDIUM\nWHAT IS HAPPENING: No swelling (flex sensor 0.0 %). There is no venting hiss. Temperature stable (hottest cell 33.4 C). One cell's voltage is 0.113 V low (V1/V2/V3 = 3.699/3.591/3.710 V). Temperatures are 32.9/32.9/33.4 C.\nLIKELY CAUSE: An electrical fault on one cell: an internal short or a bad contact.\nIMMEDIATE ACTIONS: 1. Stop using the pack. 2. Watch the temperature closely for the next few minutes. 3. Check the wiring only after the pack is isolated. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Measure each cell with a multimeter, check the crimps and solder joints, and verify the sense wiring.\nCONFIDENCE & NOTES: Classifier confidence 1.00; runner-up full_runaway (0.00); hottest cell is 33.4 C, below the old 55 C limit. This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "other",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 3.01,
+        "report": "STATUS: LOW\nWHAT IS HAPPENING: No swelling (flex sensor 1.0 %). There is no venting hiss. Temperature stable (hottest cell 24.1 C). Temperatures are 23.9/24.1/24.1 C.\nLIKELY CAUSE: Nothing abnormal. The readings are within normal noise and drift.\nIMMEDIATE ACTIONS: 1. Continue normal monitoring. 2. No action needed.\nINSPECTION / NEXT STEPS: None required. Keep logging.\nCONFIDENCE & NOTES: Classifier confidence 0.99; runner-up venting (0.01). Monitoring only: safety actions are handled by the ESP32 firmware."
+      },
+      {
+        "category": "swelling_only",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.7,
+        "report": "STATUS: MEDIUM\nWHAT IS HAPPENING: This is the early swelling stage only: no venting and no abnormal heating yet. Cell 2 swelled to a peak of 23.7 % but the flex sensor is now going flat, so the swelling is easing. No venting hiss detected. Temperature stable (hottest cell 29.1 C). Voltages are balanced. Temperatures are 29.1/28.9/28.9 C.\nLIKELY CAUSE: Internal gas build-up in cell 2. Possible overcharge, internal defect or heat damage.\nIMMEDIATE ACTIONS: 1. Stop charging or discharging the pack. 2. Do not press, puncture or flatten the swollen cell. 3. Ventilate the area and watch for hiss or heating. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Even though the flex reading is going down, quarantine cell 2 after it cools. Do not reuse a swollen cell.\nCONFIDENCE & NOTES: Classifier confidence 0.55; runner-up swelling_venting (0.43); low confidence: treat as a possible early sign and keep watching; hottest cell is 29.1 C, below the old 55 C limit. Monitoring only: safety actions are handled by the ESP32 firmware."
+      },
+      {
+        "category": "swelling_only",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.42,
+        "report": "STATUS: MEDIUM\nWHAT IS HAPPENING: This is the early swelling stage only: no venting and no abnormal heating yet. Cell 2 swelled to a peak of 19.4 % but the flex sensor is now going down, so the swelling is easing. No venting hiss detected. Temperature stable (hottest cell 28.8 C). Temperatures are 28.0/28.5/28.8 C.\nLIKELY CAUSE: Internal gas build-up in cell 2. Possible overcharge, internal defect or heat damage.\nIMMEDIATE ACTIONS: 1. Stop charging or discharging the pack. 2. Do not press, puncture or flatten the swollen cell. 3. Ventilate the area and watch for hiss or heating. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Even though the flex reading is going down, quarantine cell 2 after it cools; do not return a swollen cell to service.\nCONFIDENCE & NOTES: Classifier confidence 0.86; runner-up swelling_venting (0.11); hottest cell is 28.8 C, below the old 55 C limit. Monitoring only: safety actions are handled by the ESP32 firmware."
+      },
+      {
+        "category": "other",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.76,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: No swelling (flex sensor 0.9 %). The cell has vented: a 1 s hiss was heard in the last 2 min and it has now stopped. Cell 2 is heating: T2 is 32.8 C, rising 2.9 C/min and 4.7 C above its neighbours. Temperatures are 27.9/32.8/28.3 C.\nLIKELY CAUSE: Self-heating in one cell. Possible internal faults like a short or high-resistance joint.\nIMMEDIATE ACTIONS: 1. Keep people at a safe distance from the rig until the firmware decides when it is safe to approach. 2. Keep the charger or load connected to the pack until told to cut it. 3. Monitor closely; do not intervene based on this report alone. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: After the event is over and the pack is cool: check each cell with a multimeter, quarantine the cell if the resistance is high or abnormal, and review the data timeline.\nCONFIDENCE & NOTES: Classifier confidence 1.00; runner-up full_runaway (0.00); hottest cell is 32.8 C, below the old 55 C limit. This report is advisory; the firmware controls"
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.72,
+        "report": "STATUS: UNCERTAIN - MEDIUM\nWHAT IS HAPPENING: No swelling (flex sensor 0.0 %). There is no venting hiss. Temperature stable (hottest cell 32.0 C). One cell's voltage is 0.064 V low (V1/V2/V3 = 3.717/3.710/3.649 V). Temperatures are 31.7/32.0/31.9 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested overheating, but the sensors do not show heating, so this is not confirmed. The readings fit an electrical fault on one cell.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Ventilate the area and keep ignition sources away. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.25 because it disagrees with the sensor evidence; runner-up voltage_drop (0.17); hottest cell is 32.0 C, below the old 55 C limit. This report"
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.78,
+        "report": "STATUS: UNCERTAIN - HIGH\nWHAT IS HAPPENING: This is the early swelling stage only: no venting and no abnormal heating yet. Cell 2 is swollen: the flex sensor reads 9.4 % (peak 9.4 % in the last 2 min). No venting hiss detected. Temperature stable (hottest cell 31.6 C). Voltages are balanced. Temperatures are 30.9/31.6/31.5 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested swelling venting, but the sensors do not show venting, so this is not confirmed. The readings fit the early swelling stage.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest. Quarantine the cell after it cools.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.19 because it disagrees with the sensor evidence; runner-up full_runaway (0.30); hottest cell is 31.6 C, below the"
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.74,
+        "report": "STATUS: UNCERTAIN - CRITICAL\nWHAT IS HAPPENING: Cell 2 is swollen: the flex sensor reads 38.5 % (peak 39.3 % in the last 2 min). No venting hiss detected. Cell 2 is heating: T2 is 48.8 C, rising at 2.6 C/min and 12.6 C above its neighbours. Temperatures are 35.8/48.8/36.5 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit only the signs listed above.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.50 because it disagrees with the sensor evidence; runner-up normal (0.00); hottest cell is 48.8 C, below the old 55 C limit. This report is"
+      },
+      {
+        "category": "low_conf",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.71,
+        "report": "STATUS: UNCERTAIN - HIGH\nWHAT IS HAPPENING: Signals are mixed and the diagnosis is uncertain. Two runaway stages have been seen (swelling, then venting), but the hot stage has not started. Cell 2 swelled to a peak of 31.4 % in the last 2 min and the flex sensor is still high (31.4 %). A venting hiss of 1 s was heard in the last 2 min; it is quiet now. There is no abnormal heating: temperature is stable at 29.5 C on the hottest cell. Temperatures are 29.5/29.4/29.2 C.\nLIKELY CAUSE: Gas built up inside cell 2 earlier. The falling flex reading suggests the pressure is easing.\nIMMEDIATE ACTIONS: 1. Monitor closely; do not take further action on this reading alone. 2. Stop charging or discharging the pack. 3. Do not press, puncture or flatten the swollen cell. 4. Ventilate the area and keep ignition sources away. 5. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: After the event is over and the area is cool: inspect only. Follow the knowledge above.\nCONFIDENCE & NOTES: Classifier confidence 0.41; runner-up swelling_venting (0.37); low"
+      },
+      {
+        "category": "noisy_stable",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.16,
+        "report": "STATUS: MEDIUM\nWHAT IS HAPPENING: No swelling (flex sensor 0.3 %). There is no venting hiss. Temperature stable (hottest cell 29.3 C). One cell's voltage is 0.341 V low (V1/V2/V3 = 3.702/3.359/3.699 V). Temperatures are 29.3/28.0/28.3 C.\nLIKELY CAUSE: An electrical fault on one cell: an internal short or a bad contact.\nIMMEDIATE ACTIONS: 1. Stop using the pack. 2. Watch the temperature closely for the next few minutes. 3. Check the wiring only after the pack is isolated. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Measure each cell with a multimeter, check the crimps and solder joints, and verify the sense wiring.\nCONFIDENCE & NOTES: Classifier confidence 1.00; runner-up full_runaway (0.00); hottest cell is 29.3 C, below the old 55 C limit. This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "deflating",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.49,
+        "report": "STATUS: MEDIUM\nWHAT IS HAPPENING: Cell 2 swelled to a peak of 37.3 % but the flex sensor is now going down (32.8 %), so the swelling is easing. No venting hiss detected. There is no abnormal heating: temperature is stable at 28.6 C on the hottest cell. Temperatures are 28.5/28.6/28.5 C.\nLIKELY CAUSE: Gas built up inside cell 2 earlier. The falling flex reading suggests the pressure is easing, but a cell that has swollen stays damaged.\nIMMEDIATE ACTIONS: 1. Stop charging or discharging the pack. 2. Do not press, puncture or flatten the swollen cell. 3. Ventilate the area and watch for hiss or heating. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Even though the flex reading is going down, quarantine cell 2 after it cools; do not return a swollen cell to service.\nCONFIDENCE & NOTES: Classifier confidence 0.92; runner-up swelling_venting (0.07); the plain 55 C alarm has not fired; this is an early warning. Monitoring only: safety actions are handled by the ESP32 firmware."
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.72,
+        "report": "STATUS: UNCERTAIN - CRITICAL\nWHAT IS HAPPENING: Cell 2 is swollen: the flex sensor reads 37.6 % (peak 37.6 % in the last 2 min). There is no venting hiss. Cell 2 is heating: T2 is 35.1 C, rising at 2.6 C/min and 6.1 C above its neighbours. Temperatures are 28.8/35.1/29.2 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit only the signs listed above.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.50 because it disagrees with the sensor evidence; runner-up normal (0.00); hottest cell is 35.1 C, below the old 55 C limit. This report is"
+      },
+      {
+        "category": "other",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.48,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: No swelling (flex sensor 0.0 %). There is no venting hiss. Cell 2 is heating: T2 is 37.8 C, rising 3.3 C/min and 8.6 C above its neighbours. Temperatures are 29.8/37.8/28.7 C.\nLIKELY CAUSE: Local heating in one cell. The neighbours are staying cool because they are not damaged.\nIMMEDIATE ACTIONS: 1. Monitor closely; do not take further action on this reading alone. 2. Stop using the pack. 3. Watch the rise rate; if it keeps climbing, clear emergency procedure next. 4. Ventilate the area and keep people at a safe distance from the rig until the rise rate settles. 5. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: After the event is fully over and cooled: check the affected cell with a multimeter, and inspect the connector and joint.\nCONFIDENCE & NOTES: Classifier confidence 1.00; runner-up full_runaway (0.00); hottest cell is 37.8 C, below the old 55 C limit. This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "other",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 4.73,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: No swelling (flex sensor 0.9 %). There is no venting hiss. Cell 2 is heating: T2 is 33.4 C, rising 2.5 C/min and 2.0 C above its neighbours. Temperatures are 31.2/33.4/31.5 C.\nLIKELY CAUSE: Local heating in one cell. The neighbours are not cooling each other yet.\nIMMEDIATE ACTIONS: 1. Stop using the pack. 2. Watch the temperature closely for the next few minutes. 3. Ventilate the area and keep people at a safe distance from the rig until it is clear. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: After the event is over and the pack is cool: check the affected cell with a multimeter, and inspect the connectors and joints.\nCONFIDENCE & NOTES: Classifier confidence 1.00; runner-up voltage_drop (0.00). This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.38,
+        "report": "STATUS: UNCERTAIN - HIGH\nWHAT IS HAPPENING: No swelling (flex sensor 1.4 %). There is no venting hiss. Temperature stable (hottest cell 35.1 C). Small temperature changes are sensor noise, not heating. Temperatures are 33.8/35.1/34.3 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested overheating, but the sensors do not show heating, so this is not confirmed. The readings fit no clear fault.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Ventilate the area and keep ignition sources away. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.45 because it disagrees with the sensor evidence; runner-up normal (0.09); hottest cell is 35.1 C, below the old 55 C limit. This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.74,
+        "report": "STATUS: UNCERTAIN - CRITICAL\nWHAT IS HAPPENING: Cell 2 is swollen: the flex sensor reads 25.8 % (peak 26.8 % in the last 2 min). No venting hiss detected. Cell 2 is heating: T2 is 36.9 C, rising at 4.5 C/min and 10.9 C above its neighbours. One cell's voltage is 0.449 V low (V1/V2/V3 = 3.721/3.268/3.713 V). Temperatures are 26.0/36.9/26.0 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit only the signs listed above.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0."
+      },
+      {
+        "category": "deflating",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.71,
+        "report": "STATUS: CRITICAL\nWHAT IS HAPPENING: Thermal runaway sequence: swelling, venting and heating have all been seen on cell 2. Cell 2 swelled to a peak of 22.6 % but the flex sensor is now going down, so the swelling is easing. The cell has vented: a 8 s hiss was heard in the last 2 min and it has stopped. Cell 2 is heating: T2 is 30.5 C, rising at 5.6 C/min and 3.4 C above its neighbours. One cell's voltage is 0.096 V low (V1/V2/V3 = 3.704/3.609/3.706 V). Temperatures are 27.1/30.5/27.1 C.\nLIKELY CAUSE: Self-heating built up inside the cell and exceeded its limit. This could be from a manufacturing defect, overcharge, a foreign body, or external heating.\nIMMEDIATE ACTIONS: 1. Evacuate the immediate area and follow the lab's emergency procedure. 2. Do not touch or move the pack while it is heating. 3. Keep ventilation running; keep ignition sources away. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: After the event is fully over and cooled"
+      },
+      {
+        "category": "noisy_stable",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 4.91,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: No swelling (flex sensor 0.0 %). The cell has vented: a 5 s hiss was heard in the last 2 min and it has now stopped. Temperature stable (hottest cell 31.0 C). Temperatures are 30.8/31.0/30.8 C.\nLIKELY CAUSE: Pressure inside a cell exceeded its vent limit and gas escaped.\nIMMEDIATE ACTIONS: 1. Keep people away from the rig and ventilate the area. 2. Keep sparks and flames away; the cell itself is burning. 3. Make sure the pack stays disconnected and the fan is running. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Treat the cell as permanently damaged. Inspect it only after it has cooled and the area is ventilated.\nCONFIDENCE & NOTES: Classifier confidence 1.00; runner-up full_runaway (0.00); hottest cell is 31.0 C, below the old 55 C limit. This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.71,
+        "report": "STATUS: UNCERTAIN - HIGH\nWHAT IS HAPPENING: Only the early sign is present: cell 2 is swollen, with no venting hiss and no abnormal heating. Cell 2 is swollen: the flex sensor reads 11.0 % (peak 38.9 % in the last 2 min). There is no venting hiss. Temperature stable (hottest cell 30.9 C). Voltages are balanced. Temperatures are 30.6/30.4/30.9 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit the early swelling stage.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.23 because it disagrees with the sensor evidence; runner-up swelling (0.40); hottest cell is 30.9 C, below the old"
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.75,
+        "report": "STATUS: UNCERTAIN - CRITICAL\nWHAT IS HAPPENING: Cell 2 swelled to a peak of 10.6 % in the last 2 min and is deflating now. There is no venting hiss. Cell 2 is heating: T2 is 40.8 C, rising at 2.9 C/min and 10.4 C above its neighbours. One cell's voltage is 0.266 V low (V1/V2/V3 = 3.696/3.436/3.707 V). Temperatures are 30.0/40.8/30.7 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit only the signs listed above.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.50"
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.15,
+        "report": "STATUS: UNCERTAIN - CRITICAL\nWHAT IS HAPPENING: No swelling (flex sensor 0.4 %). There is no venting hiss. Temperature stable (hottest cell 31.4 C). Small temperature changes are sensor noise, not heating. Temperatures are 30.6/31.4/31.0 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit no clear fault.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.17 because it disagrees with the sensor evidence; runner-up normal (0.33); hottest cell is 31.4 C, below the old 55 C limit. This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "low_conf",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.73,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: Thermal runaway sequence: swelling, then venting, no abnormal heating yet. Cell 2 swelled to a peak of 35.7 % in the last 2 min and the flex sensor is still high (35.7 %). Venting hiss detected: 7 s of continuous hiss right now (longest 7 s in the last 2 min). Temperatures are stable; the hottest cell is 29.2 C. Voltages are balanced. Temperatures are 29.2/28.8/28.8 C.\nLIKELY CAUSE: Gas generation followed by venting in cell 2. The sequence may have progressed further without the firmware cutting the pack.\nIMMEDIATE ACTIONS: 1. Keep the area ventilated. 2. Watch the hiss level closely; stop further agitation. 3. Have appropriate personal protection equipment (PPE). 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: After the event is fully over and cooled: do not reuse any cell in the pack; document the event; review the data timeline.\nCONFIDENCE & NOTES: Classifier confidence 0.50; runner-up swelling_venting (0.50); low confidence: treat as a possible early sign and keep watching; hottest cell is 29.2 C, below"
+      },
+      {
+        "category": "swelling_only",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.13,
+        "report": "STATUS: MEDIUM\nWHAT IS HAPPENING: Cell 2 swelled to a peak of 27.8 % 2 min ago and is now deflating. There is no venting hiss. Temperature stable (hottest cell 34.7 C). Temperatures are 34.0/34.7/34.4 C.\nLIKELY CAUSE: Gas built up inside cell 2 earlier. The falling flex sensor reading suggests the pressure is easing.\nIMMEDIATE ACTIONS: 1. Stop charging or discharging the pack. 2. Do not press, puncture or flatten the swollen cell. 3. Ventilate the area and watch for hiss or heating. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Even though the flex reading is going down, quarantine cell 2 after it cools; do not return a swollen cell to service.\nCONFIDENCE & NOTES: Classifier confidence 0.87; runner-up swelling_venting (0.10); hottest cell is 34.7 C, below the old 55 C limit. This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "noisy_stable",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.73,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: Two runaway stages have been seen (swelling, then venting), but the hot stage has not started. Cell 2 swelled to a peak of 16.5 % in the last 2 min and the flex sensor is now easing back to 14.6 %: the cell is deflating. Venting hiss of 8 s was heard in the last 2 min; it is quiet now. There is no abnormal heating: temperature is stable at 31.6 C on the hottest cell. Temperatures are 31.6/31.3/30.6 C.\nLIKELY CAUSE: Gas generation followed by venting in cell 2: the chain is underway.\nIMMEDIATE ACTIONS: 1. Keep the pack isolated and clear the immediate area. 2. Ventilate and keep ignition sources away. 3. Have appropriate personal protection equipment ready. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: After the event is over and the area is cool: check for residue and smell, and quarantine cell 2. Review the data timeline.\nCONFIDENCE & NOTES: Classifier confidence 0.86; runner-up full_runaway (0.14); hottest cell is 31.6 C, below the old 55 C limit. Monitoring only"
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.78,
+        "report": "STATUS: UNCERTAIN - HIGH\nWHAT IS HAPPENING: Only the early sign is present: cell 2 is swollen, with no venting hiss and no heating. Cell 2 is swollen: the flex sensor reads 37.0 % (peak 38.0 % in the last 2 min). There is no venting hiss. Temperature stable (hottest cell 27.4 C). Voltages are balanced. Temperatures are 27.4/27.4/27.4 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested swelling venting, but the sensors do not show venting, so this is not confirmed. The readings fit the early swelling stage.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest. Quarantine the cell after it cools.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.27 because it disagrees with the sensor evidence; runner-up swelling (0.42); hottest cell is 2"
+      },
+      {
+        "category": "swelling_only",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.38,
+        "report": "STATUS: MEDIUM\nWHAT IS HAPPENING: This is the early swelling stage only: no venting and no abnormal heating yet. Cell 2 is swollen: the flex sensor reads 16.3 % (peak 19.7 % in the last 2 min). No venting hiss detected. Temperature stable (hottest cell 33.6 C). Voltages are balanced. Temperatures are 33.6/33.6/33.5 C.\nLIKELY CAUSE: Internal gas build-up in cell 2. Possible overcharge, internal defect or heat damage.\nIMMEDIATE ACTIONS: 1. Stop charging or discharging the pack. 2. Do not press, puncture or flatten the swollen cell. 3. Ventilate the area and watch for hiss or heating. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Even though the classifier says no swelling, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence 0.66; runner-up swelling_venting (0.29); hottest cell is 33.6 C, below the old 55 C limit. Monitoring only: safety actions are handled by the ESP32 firmware."
+      },
+      {
+        "category": "swelling_only",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.62,
+        "report": "STATUS: MEDIUM\nWHAT IS HAPPENING: This is the early swelling stage only: no venting and no abnormal heating yet. Cell 2 is swollen: the flex sensor reads 39.2 % (peak 39.2 % in the last 2 min). No venting hiss detected. Temperature stable (hottest cell 29.6 C). Voltages are balanced. Temperatures are 29.5/29.1/29.6 C.\nLIKELY CAUSE: Internal gas build-up in cell 2. Possible overcharge, internal defect or heat damage.\nIMMEDIATE ACTIONS: 1. Stop charging or discharging the pack. 2. Do not press, puncture or flatten the swollen cell. 3. Ventilate the area and watch for hiss or heating. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Even though the flex reading is going down, quarantine cell 2 after it cools; do not return a swollen cell to service.\nCONFIDENCE & NOTES: Classifier confidence 0.63; runner-up swelling_venting (0.30); hottest cell is 29.6 C, below the old 55 C limit. Monitoring only: safety actions are handled by the ESP32 firmware."
+      },
+      {
+        "category": "swelling_only",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.46,
+        "report": "STATUS: MEDIUM\nWHAT IS HAPPENING: This is the early swelling stage only: no venting and no abnormal heating yet. Cell 2 is swollen: the flex sensor reads 33.8 % (peak 35.9 % in the last 2 min). No venting hiss detected. Temperature stable (hottest cell 33.6 C). Voltages are balanced. Temperatures are 33.4/33.5/33.6 C.\nLIKELY CAUSE: Internal gas build-up in cell 2. Possible overcharge, internal defect or heat damage.\nIMMEDIATE ACTIONS: 1. Stop charging or discharging the pack. 2. Do not press, puncture or flatten the swollen cell. 3. Ventilate the area and watch for hiss or heating. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Even though the flex reading is going down, quarantine cell 2 after it cools; do not return a swollen cell to service.\nCONFIDENCE & NOTES: Classifier confidence 0.74; runner-up swelling_venting (0.23); hottest cell is 33.6 C, below the old 55 C limit. Monitoring only: safety actions are handled by the ESP32 firmware."
+      },
+      {
+        "category": "deflating",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.43,
+        "report": "STATUS: MEDIUM\nWHAT IS HAPPENING: Cell 2 swelled to a peak of 34.4 % but the flex sensor is now going down (25.6 %), so the swelling is easing. No venting hiss detected. There is no abnormal heating: temperature is stable at 25.4 C on the hottest cell. Temperatures are 25.4/25.0/25.0 C.\nLIKELY CAUSE: Internal gas build-up in one cell. The flex sensor peaked when the cell was swollen, so it is now deflating.\nIMMEDIATE ACTIONS: 1. Stop charging or discharging the pack. 2. Do not press, puncture or flatten the swollen cell. 3. Ventilate the area and watch for hiss or heating. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Even though the flex reading is going down, quarantine cell 2 after it cools. Do not reuse a swollen cell.\nCONFIDENCE & NOTES: Classifier confidence 0.79; runner-up swelling_venting (0.17); hottest cell is 25.4 C, below the old 55 C limit. This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.7,
+        "report": "STATUS: UNCERTAIN - HIGH\nWHAT IS HAPPENING: Only the early sign is present: cell 2 is swollen, with no venting hiss and no abnormal heating. Cell 2 is swollen: the flex sensor reads 9.6 % (peak 9.6 % in the last 2 min). There is no venting hiss. Temperature stable (hottest cell 26.6 C). Voltages are balanced. Temperatures are 26.3/26.6/25.9 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit the early swelling stage.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.18 because it disagrees with the sensor evidence; runner-up swelling_venting (0.34); hottest cell is 26.6 C, below the old"
+      },
+      {
+        "category": "noisy_stable",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.21,
+        "report": "STATUS: MEDIUM\nWHAT IS HAPPENING: No swelling (flex sensor 1.6 %). There is no venting hiss. Temperature stable (hottest cell 28.0 C). One cell's voltage is 0.234 V low (V1/V2/V3 = 3.725/3.492/3.726 V). Temperatures are 28.0/27.8/27.8 C.\nLIKELY CAUSE: An electrical fault on one cell: an internal short or a bad contact.\nIMMEDIATE ACTIONS: 1. Stop using the pack. 2. Watch the temperature closely for the next few minutes. 3. Check the wiring only after the pack is isolated. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Measure each cell with a multimeter, check the crimps and solder joints, and verify the sense wiring.\nCONFIDENCE & NOTES: Classifier confidence 1.00; runner-up full_runaway (0.00); hottest cell is 28.0 C, below the old 55 C limit. This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "other",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.69,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: Two runaway stages have been seen (swelling, then venting), but the hot stage has not started. Cell 2 swelled to a peak of 17.1 % in the last 2 min and the flex sensor is still high (17.1 %). Venting hiss of 12 s was heard in the last 2 min; it is quiet now. There is no abnormal heating: temperature is stable at 31.1 C on the hottest cell. Temperatures are 31.1/30.9/30.5 C.\nLIKELY CAUSE: Gas generation followed by venting in cell 2. The sequence may be incomplete; monitoring keeps checking.\nIMMEDIATE ACTIONS: 1. Keep the pack isolated and clear the immediate area. 2. Ventilate the room and keep ignition sources away. 3. Have appropriate personal protection equipment ready. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: After the event is over and the area is cool: inspect only. Follow the knowledge above.\nCONFIDENCE & NOTES: Classifier confidence 0.85; runner-up full_runaway (0.15); hottest cell is 31.1 C, below the old 55 C limit. Monitoring only: safety actions are handled by the ESP32"
+      },
+      {
+        "category": "noisy_stable",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 3.26,
+        "report": "STATUS: LOW\nWHAT IS HAPPENING: No swelling (flex sensor 0.6 %). There is no venting hiss. Temperatures are stable; the hottest cell is 24.1 C. Small temperature changes are sensor noise, not heating. Voltages are balanced. Temperatures are 24.1/24.1/23.9 C.\nLIKELY CAUSE: Nothing abnormal. The readings are within normal noise and drift.\nIMMEDIATE ACTIONS: 1. Continue normal monitoring. 2. No action needed.\nINSPECTION / NEXT STEPS: None required. Keep logging.\nCONFIDENCE & NOTES: Classifier confidence 0.56; runner-up venting (0.42). Monitoring only: safety actions are handled by the ESP32 firmware."
+      },
+      {
+        "category": "noisy_stable",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 4.99,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: No swelling (flex sensor 0.8 %). The cell has vented: a 5 s hiss was heard in the last 2 min and it has now stopped. Temperature stable (hottest cell 22.8 C). Temperatures are 21.9/22.8/22.1 C.\nLIKELY CAUSE: Pressure inside a cell exceeded its vent limit and gas escaped.\nIMMEDIATE ACTIONS: 1. Keep people away from the rig and ventilate the area. 2. Keep sparks and flames away; the cell itself is hot and will burn. 3. Make sure the pack stays disconnected and the fan is running. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Treat the cell as permanently damaged. Inspect it only after it has cooled and the area is ventilated.\nCONFIDENCE & NOTES: Classifier confidence 0.99; runner-up normal (0.01); the plain 55 C alarm has not fired, so we do not have clear evidence of runaway. This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.7,
+        "report": "STATUS: UNCERTAIN - CRITICAL\nWHAT IS HAPPENING: Cell 2 swelled to a peak of 22.4 % in the last 2 min and is deflating: its flex sensor reads 21.4 % now. No venting hiss detected. Cell 2 is heating: T2 is 40.9 C, rising at 3.4 C/min and 11.7 C above its neighbours. Voltages are balanced. Temperatures are 28.7/40.9/29.7 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit only the signs listed above.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.50 because it disagrees with the sensor evidence; runner-up normal (0.00); hottest cell is 40.9 C"
+      },
+      {
+        "category": "deflating",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.7,
+        "report": "STATUS: CRITICAL\nWHAT IS HAPPENING: Cell 2 has gone through swelling and venting; there is no abnormal heating yet. The flex sensor on cell 2 peaked at 21.0 % in the last 2 min and has dropped back to 16.9 %: the cell is deflating. A venting hiss of 9 s was heard in the last 2 min; it is quiet now. Temperatures are stable; the hottest cell is 32.4 C. Voltages are balanced. Temperatures are 32.1/32.2/32.4 C.\nLIKELY CAUSE: Gas built up inside cell 2 and was released. This is the sequence that leads to thermal runaway; a fast temperature rise may come next.\nIMMEDIATE ACTIONS: 1. Evacuate the immediate area and follow the lab's emergency procedure. 2. Do not touch or move the pack while it is venting. 3. Ventilate the area and keep ignition sources away. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: After the event is fully over and cooled: do not reuse any cell that has swollen; document the whole event (temperature, hiss, voltages) in the log.\nCONFIDENCE & NOTES: Classifier confidence 1.00; runner-up swelling_venting (0"
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.72,
+        "report": "STATUS: UNCERTAIN - MEDIUM\nWHAT IS HAPPENING: Two runaway stages have been seen (swelling, then venting), but the hot stage has not started. Cell 2 is swollen: the flex sensor reads 22.1 % (peak 22.1 % in the last 2 min). Venting hiss of 1 s was heard in the last 2 min; it is quiet now. There is no abnormal heating: temperature is stable at 26.9 C on the hottest cell. Temperatures are 26.9/26.6/26.8 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested overheating, but the sensors do not show heating, so this is not confirmed. The readings fit swelling followed by venting, before the hot stage.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Ventilate the area and keep ignition sources away. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.18 because it disagrees with the sensor evidence; runner-up swelling (0"
+      },
+      {
+        "category": "other",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 4.97,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: No swelling (flex sensor 0.0 %). The cell has vented: a 6 s hiss was heard in the last 2 min and it has now stopped. Temperature stable (hottest cell 25.7 C). Temperatures are 25.2/24.9/25.7 C.\nLIKELY CAUSE: Pressure inside a cell exceeded its vent limit and gas escaped.\nIMMEDIATE ACTIONS: 1. Keep people away from the rig and ventilate the area. 2. Keep sparks and flames away; the cell itself is burning unsafe. 3. Make sure the pack stays disconnected and the fan is running. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Treat the cell as permanently damaged. Inspect it only after it has cooled and the area is ventilated.\nCONFIDENCE & NOTES: Classifier confidence 0.99; runner-up normal (0.01); the plain 55 C alarm has not fired, so we do not have clear evidence of runaway. This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "noisy_stable",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.69,
+        "report": "STATUS: MEDIUM\nWHAT IS HAPPENING: No swelling (flex sensor 0.0 %). The cell has vented: a 1 s hiss was heard in the last 2 min and it has now stopped. There is no abnormal heating: temperature is stable at 30.1 C on the hottest cell. One cell's voltage is 0.362 V low (V1/V2/V3 = 3.700/3.344/3.712 V). Temperatures are 29.7/29.6/30.1 C.\nLIKELY CAUSE: An internal event on cell 2: an electrical fault or aging could cause this.\nIMMEDIATE ACTIONS: 1. Stop using the pack. 2. Watch the temperature closely for the next few minutes. 3. Check the wiring only after the pack is isolated. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Compare cell voltages after a rest. Quarantine the cell if the voltages differ.\nCONFIDENCE & NOTES: Classifier confidence 1.00; runner-up full_runaway (0.00); hottest cell is 30.1 C, below the old 55 C limit. This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "deflating",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.72,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: Two runaway stages have been seen (swelling, then venting), but the hot stage has not started. Cell 2 swelled to a peak of 21.0 % but the flex sensor is now going down (15.3 %), so the swelling is easing. The cell has vented: a 7 s hiss was heard in the last 2 min and it has now stopped. There is no abnormal heating: temperature is stable at 24.2 C on the hottest cell. Temperatures are 24.2/23.7/23.4 C.\nLIKELY CAUSE: Gas generation followed by venting in cell 2: the falling flex reading suggests the pressure is easing.\nIMMEDIATE ACTIONS: 1. Monitor closely; do not take further action on this reading alone. 2. Keep people at a safe distance from the rig until the hiss stops and the area is ventilated. 3. Ventilate the area and keep ignition sources away. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: Inspect only after the hiss is clear and the area is ventilated. Follow the knowledge above.\nCONFIDENCE & NOTES: Classifier confidence 0.62; runner-up full_runaway (0.38); hottest cell is 24.2 C"
+      },
+      {
+        "category": "deflating",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.72,
+        "report": "STATUS: CRITICAL\nWHAT IS HAPPENING: Thermal runaway sequence: swelling, venting and heating have all been seen on cell 2. The flex sensor on cell 2 peaked at 37.8 % in the last 2 min and has dropped back to 16.8 %: the cell is deflating. A venting hiss of 15 s was heard in the last 2 min; it is quiet now. Cell 2 is heating: T2 is 35.2 C, rising at 4.0 C/min and 3.9 C above its neighbours. One cell's voltage is 0.120 V low (V1/V2/V3 = 3.704/3.590/3.716 V). Temperatures are 31.1/35.2/31.5 C.\nLIKELY CAUSE: Self-heating built up inside the cell and exceeded its limit. This could be from a manufacturing defect, overcharge, a foreign body, or external heating.\nIMMEDIATE ACTIONS: 1. Evacuate the immediate area and follow the lab's emergency procedure. 2. Do not touch or move the pack while it is heating. 3. Keep ventilation running; keep ignition sources away. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS"
+      },
+      {
+        "category": "swelling_only",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.69,
+        "report": "STATUS: MEDIUM\nWHAT IS HAPPENING: This is the early swelling stage only: no venting and no abnormal heating yet. Cell 2 swelled to a peak of 20.6 % in the last 2 min and is now back to 20.2 %: the flex sensor still reads 20.2 %. No venting hiss detected. Temperature stable (hottest cell 32.5 C). Temperatures are 32.5/32.5/32.0 C.\nLIKELY CAUSE: Internal gas build-up in cell 2. Possible overcharge, internal defect or heat damage.\nIMMEDIATE ACTIONS: 1. Stop charging or discharging the pack. 2. Do not press, puncture or flatten the swollen cell. 3. Ventilate the area and watch for hiss or heating. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: After the cell cools: check for bulging and leaks, and tape the terminals. Dispose of the cell through a approved channel. Review the log.\nCONFIDENCE & NOTES: Classifier confidence 0.77; runner-up swelling_venting (0.15); hottest cell is 32.5 C, below the old 55 C limit. Monitoring only: safety actions are handled by the ESP32 firmware."
+      },
+      {
+        "category": "low_conf",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.72,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: Two runaway stages have been seen (swelling, then venting), but the hot stage has not started. Cell 2 swelled to a peak of 30.3 % in the last 2 min and the flex sensor is still high (30.3 %). The cell has vented once in the last 2 min: a 1 s hiss was heard at some point. Temperature stable (hottest cell 23.7 C). Temperatures are 23.3/23.0/23.7 C.\nLIKELY CAUSE: Gas generation followed by venting in cell 2: the falling voltages on two cells suggest gas built up in cell 2 and was released.\nIMMEDIATE ACTIONS: 1. Keep the pack isolated and clear the immediate area. 2. Ventilate and keep ignition sources away. 3. Have appropriate personal protection equipment ready. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Even though the flex reading is going down, quarantine cell 2 after it cools; do not return a vented cell to service.\nCONFIDENCE & NOTES: Classifier confidence 0.43; runner-up swelling (0.35); low confidence due to the late stage and the fact that the hot stage has not started. Monitoring only: safety"
+      },
+      {
+        "category": "low_conf",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.8,
+        "report": "STATUS: CRITICAL\nWHAT IS HAPPENING: Thermal runaway sequence: swelling, then venting, no abnormal heating yet. Cell 2 swelled to a peak of 20.4 % in the last 2 min and the flex sensor is still reporting 19.9 %, so the swelling is easing. The cell has vented: a 5 s hiss was heard in the last 2 min and it has now stopped. Temperatures are stable; the hottest cell is 26.6 C. Voltages are balanced. Temperatures are 26.3/26.6/26.5 C.\nLIKELY CAUSE: Gas built up inside the cell and was released. This is the sequence that leads to full runaway: once the cell's venting limit is exceeded, the reaction accelerates.\nIMMEDIATE ACTIONS: 1. Evacuate the immediate area and follow the lab's emergency procedure. 2. Do not touch or move the pack while it is venting. 3. Keep ventilation running; keep ignition sources away. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: After the event is fully over and cooled: do not reuse any cell that has swollen; document the whole event.\nCONFIDENCE & NOTES: Classifier confidence 0.55; runner-up swelling_venting (0.45); hottest cell"
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.76,
+        "report": "STATUS: UNCERTAIN - MEDIUM\nWHAT IS HAPPENING: No swelling (flex sensor 0.4 %). There is no venting hiss. Temperature stable (hottest cell 32.0 C). One cell's voltage is 0.347 V low (V1/V2/V3 = 3.698/3.344/3.683 V). Temperatures are 32.0/31.7/31.8 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested overheating, but the sensors do not show heating, so this is not confirmed. The readings fit an electrical fault on one cell.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Ventilate the area and keep ignition sources away. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.23 because it disagrees with the sensor evidence; runner-up voltage_drop (0.42); hottest cell is 32.0 C, below the old 55 C limit. This report"
+      },
+      {
+        "category": "other",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 4.94,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: No swelling (flex sensor 0.0 %). The cell has vented: a 6 s hiss was heard in the last 2 min and it has now stopped. Temperature stable (hottest cell 28.5 C). Temperatures are 27.8/28.5/28.2 C.\nLIKELY CAUSE: Pressure inside a cell exceeded its vent limit and gas escaped.\nIMMEDIATE ACTIONS: 1. Keep people away from the rig and ventilate the area. 2. Keep sparks and flames away; the cell itself is burning. 3. Make sure the pack stays disconnected and the fan is running. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Treat the cell as permanently damaged. Inspect it only after it has cooled and the area is ventilated.\nCONFIDENCE & NOTES: Classifier confidence 1.00; runner-up normal (0.00); hottest cell is 28.5 C, below the old 55 C limit. This report is advisory; the firmware controls the relay, fan and buzzer."
+      },
+      {
+        "category": "other",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.75,
+        "report": "STATUS: CRITICAL\nWHAT IS HAPPENING: Thermal runaway sequence: swelling, venting and heating have all been seen on cell 2. The flex sensor on cell 2 peaked at 38.8 % in the last 2 min and has dropped back to 38.8 %: the cell is deflating now. A venting hiss of 13 s was heard in the last 2 min; it is quiet now. Cell 2 is heating: T2 is 32.0 C, rising at 5.3 C/min and 2.0 C above its neighbours. One cell's voltage is 0.407 V low (V1/V2/V3 = 3.684/3.293/3.716 V). Temperatures are 30.0/32.0/30.0 C.\nLIKELY CAUSE: Self-heating built up inside the cell and exceeded its limit. This could be from a manufacturing defect, overcharge, a foreign object in the cell, or external heating.\nIMMEDIATE ACTIONS: 1. Evacuate the immediate area and follow the lab's emergency procedure. 2. Do not touch or move the pack while it is heating. 3. Keep ventilation running; keep ignition sources away. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION"
+      },
+      {
+        "category": "mismatch",
+        "mismatch": true,
+        "ok": true,
+        "problems": [],
+        "uncertain": true,
+        "time_s": 5.78,
+        "report": "STATUS: UNCERTAIN - LOW\nWHAT IS HAPPENING: No swelling (flex sensor 0.3 %). There is no venting hiss. Temperature stable (hottest cell 33.1 C). One cell's voltage is 0.058 V low (V1/V2/V3 = 3.711/3.709/3.652 V). Temperatures are 32.2/33.1/32.6 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested overheating, but the sensors do not show heating, so this is not confirmed. The readings fit no clear fault.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Ventilate the area and keep ignition sources away. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.20 because it disagrees with the sensor evidence; runner-up normal (0.32); hottest cell is 33.1 C, below the old 55 C limit. Monitoring only: safety actions are handled"
+      },
+      {
+        "category": "noisy_stable",
+        "mismatch": false,
+        "ok": true,
+        "problems": [],
+        "uncertain": false,
+        "time_s": 5.74,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: Two runaway stages have been seen (swelling, then venting), but the hot stage has not started. Cell 2 swelled to a peak of 32.9 % in the last 2 min and is now back at 32.9 %: the flex sensor is still recording hiss. The cell has vented: a 6 s hiss was heard in the last 2 min and it has now stopped. There is no abnormal heating: temperature is stable at 32.0 C on the hottest cell. Temperatures are 32.0/30.9/31.2 C.\nLIKELY CAUSE: Gas generation followed by venting in cell 2: the runaway chain is under way.\nIMMEDIATE ACTIONS: 1. Keep the pack isolated and clear the immediate area. 2. Ventilate and keep ignition sources away. 3. Have appropriate personal protection equipment ready. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: Even though the flex reading is going down, quarantine cell 2 after it cools; do not return a swollen cell to service.\nCONFIDENCE & NOTES: Classifier confidence 0.68; runner-up full_runaway (0.32); hottest cell is 32.0 C, below the old 55 C limit."
+      }
+    ],
+    "n": 50,
+    "pass": 50,
+    "pass_rate": 1.0,
+    "fallback": 0,
+    "fallback_rate": 0.0,
+    "mismatch_n": 16,
+    "mismatch_uncertain": 16,
+    "avg_time_s": 5.45
+  },
+  "demo": {
+    "events": 9,
+    "rag_hits": 2,
+    "template_low_prio": 0,
+    "samples": [
+      {
+        "mismatch": true,
+        "time_s": 15.25,
+        "uncertain": true,
+        "report": "STATUS: UNCERTAIN - HIGH\nWHAT IS HAPPENING: Only the early sign is present: cell 2 is swollen, with no venting hiss and no abnormal heating. Cell 2 is swollen: the flex sensor reads 24.1 % (peak 24.1 % in the last 2 min). There is no venting hiss. Temperature stable (hottest cell 26.8 C). Temperatures are 26.8/25.8/25.7 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit the early swelling stage.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The pack relay is still closed; the firmware decides when to cut it.\nINSPECTION / NEXT STEPS: Re-check the sensors (flex, microphone, thermistors) and inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.17 because it disagrees with the sensor evidence; runner-up swelling (0.35); hottest cell is 26.8 C, below the old",
+        "ok": true,
+        "event": "full_runaway/high",
+        "problems": []
+      },
+      {
+        "mismatch": false,
+        "time_s": 5.72,
+        "uncertain": true,
+        "report": "STATUS: UNCERTAIN - HIGH\nWHAT IS HAPPENING: Signals are mixed and the diagnosis is uncertain. Cell 2 swelled to a peak of 35.6 % in the last 2 min and the flex sensor is still reporting 35.4 %, so the swelling is not fully eased. No venting hiss detected. There is no abnormal heating: temperature is stable at 26.6 C on the hottest cell. Temperatures are 26.6/25.7/25.6 C.\nLIKELY CAUSE: Gas built up inside cell 2 earlier. The falling flex reading suggests the pressure is easing, but a cell that has swollen stays damaged.\nIMMEDIATE ACTIONS: 1. Monitor closely; do not take further action on this reading alone. 2. Stop charging or discharging the pack. 3. Do not press, puncture or flatten the swollen cell. 4. Ventilate the area and watch for hiss or heating. 5. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Inspect only after full cool-down, and record the event with the logged data.\nCONFIDENCE & NOTES: Classifier confidence 0.42; runner-up full_runaway (0.35); low confidence due to conflicting signals and the fact that the plain 55 C alarm has not fired; the",
+        "ok": true,
+        "event": "swelling/high",
+        "problems": []
+      },
+      {
+        "mismatch": true,
+        "time_s": 5.87,
+        "uncertain": true,
+        "report": "STATUS: UNCERTAIN - CRITICAL\nWHAT IS HAPPENING: Cell 2 swelled to a peak of 36.6 % but the flex sensor is going down again (9.0 %), so the swelling is easing. No venting hiss detected. Cell 2 is heating: T2 is 27.3 C, rising at 2.7 C/min and 0.5 C above its neighbours. Voltages are balanced. Temperatures are 27.3/27.0/26.6 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit only the signs listed above.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.22 because it disagrees with the sensor evidence; runner-up swelling (0.30); hottest cell is 27.3 C, below the old",
+        "ok": true,
+        "event": "full_runaway/critical",
+        "problems": []
+      },
+      {
+        "mismatch": false,
+        "time_s": 4.98,
+        "uncertain": false,
+        "report": "STATUS: HIGH\nWHAT IS HAPPENING: No swelling (flex sensor 1.0 %). The cell has vented: a 5 s hiss was heard in the last 2 min and it has now stopped. There is no abnormal heating: temperature is stable at 29.1 C on the hottest cell. Temperatures are 29.1/28.7/28.6 C.\nLIKELY CAUSE: Pressure inside a cell exceeded its vent limit and gas escaped.\nIMMEDIATE ACTIONS: 1. Keep people away from the rig and ventilate the area. 2. Keep sparks and flames away; the cell itself is hot and will burn. 3. Make sure the pack stays disconnected and the fan is running. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Treat the cell as permanently damaged. Inspect it only after it has cooled and the area is ventilated.\nCONFIDENCE & NOTES: Classifier confidence 0.73; runner-up normal (0.13); hottest cell is 29.1 C, below the old 55 C limit. This report is advisory; the firmware controls the relay, fan and buzzer.",
+        "ok": true,
+        "event": "venting/high",
+        "problems": []
+      },
+      {
+        "mismatch": true,
+        "time_s": 5.53,
+        "uncertain": true,
+        "report": "STATUS: UNCERTAIN - HIGH\nWHAT IS HAPPENING: Only the early sign is present: cell 2 is swollen, with no venting hiss and no abnormal heating. Cell 2 is swollen: the flex sensor reads 8.0 % (peak 8.0 % in the last 2 min). There is no venting hiss. Temperature stable (hottest cell 27.4 C). Temperatures are 26.9/27.4/26.9 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit the early swelling stage.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The firmware has not cut the pack yet; it will act on its own thresholds.\nINSPECTION / NEXT STEPS: Re-check the sensors (flex, microphone, thermistors) and inspect cell 2 when it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.17 because it disagrees with the sensor evidence; runner-up swelling_venting (0.33); hottest cell is 27.4 C, below",
+        "ok": true,
+        "event": "full_runaway/high",
+        "problems": []
+      },
+      {
+        "mismatch": false,
+        "time_s": 5.91,
+        "uncertain": false,
+        "report": "STATUS: CRITICAL\nWHAT IS HAPPENING: Thermal runaway sequence: swelling, then venting, no abnormal heating yet. Cell 2 swelled to a peak of 28.7 % in the last 2 min and the flex sensor is still reporting 27.7 %, so the swelling is easing. Venting hiss detected: 9 s of continuous hiss right now (longest 9 s in the last 10 s). Temperatures are stable; the hottest cell is 27.4 C. Voltages are balanced. Temperatures are 27.2/27.4/26.7 C.\nLIKELY CAUSE: Gas built up inside the cell and was released.\nIMMEDIATE ACTIONS: 1. Evacuate the immediate area and follow the lab's emergency procedure. 2. Do not touch or move the pack while it is venting. 3. Keep ventilation running; keep ignition sources away. 4. The firmware has already cut the pack (relay open). Do not reconnect it.\nINSPECTION / NEXT STEPS: After the event is fully over and cooled: do not reuse any cell in the pack; document the event and check for propagation.\nCONFIDENCE & NOTES: Classifier confidence 0.55; runner-up swelling_venting (0.45); hottest cell is 27.4 C, below the old 55 C limit. Monitoring only",
+        "ok": true,
+        "event": "full_runaway/critical",
+        "problems": []
+      },
+      {
+        "mismatch": true,
+        "time_s": 5.62,
+        "uncertain": true,
+        "report": "STATUS: UNCERTAIN - HIGH\nWHAT IS HAPPENING: Only the early sign is present: cell 2 is swollen, with no venting hiss and no abnormal heating. Cell 2 is swollen: the flex sensor reads 22.6 % (peak 22.6 % in the last 2 min). There is no venting hiss. Temperature stable (hottest cell 27.9 C). Temperatures are 26.9/27.9/26.9 C.\nLIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit the early swelling stage.\nIMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The pack relay is still closed; the firmware decides when to cut it.\nINSPECTION / NEXT STEPS: Re-check the sensors (flex, microphone, thermistors) and inspect cell 2 once it is cool and at rest.\nCONFIDENCE & NOTES: Classifier confidence lowered to 0.19 because it disagrees with the sensor evidence; runner-up swelling (0.34); hottest cell is 27.9 C, below the old",
+        "ok": true,
+        "event": "full_runaway/high",
+        "problems": []
+      }
+    ],
+    "n": 7,
+    "pass": 7,
+    "pass_rate": 1.0,
+    "fallback": 0,
+    "fallback_rate": 0.0,
+    "mismatch_n": 4,
+    "mismatch_uncertain": 4,
+    "avg_time_s": 6.98
+  }
+}

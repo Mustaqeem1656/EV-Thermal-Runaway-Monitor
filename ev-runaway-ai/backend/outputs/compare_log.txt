@@ -1,0 +1,18 @@
+W1207 15:23:13.623000 3664 Lib\site-packages\torch\utils\flop_counter.py:29] triton not found; flop counting will not work for triton kernels
+{
+  "base": {
+    "format_avg_of_6": 6.0,
+    "grounding_avg": 1.0,
+    "latency_avg_s": 13.71,
+    "status_correct": "0/5",
+    "numbers_cited_avg": 1.2
+  },
+  "tuned": {
+    "format_avg_of_6": 6.0,
+    "grounding_avg": 1.0,
+    "latency_avg_s": 21.52,
+    "status_correct": "5/5",
+    "numbers_cited_avg": 6.0
+  }
+}
+-> C:\Users\Mustaqeem\Github\EV Thermal Runaway Monitor\ev-runaway-ai\backend\outputs\reports\llm_before_after.md

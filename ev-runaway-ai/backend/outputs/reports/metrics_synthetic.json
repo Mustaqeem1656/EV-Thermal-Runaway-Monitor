@@ -1,0 +1,252 @@
+{
+  "metrics": {
+    "fault_type": {
+      "accuracy": 0.8703,
+      "report": {
+        "normal": {
+          "precision": 0.8798207948552046,
+          "recall": 0.9973883665622013,
+          "f1-score": 0.9349230160218347,
+          "support": 89982.0
+        },
+        "swelling": {
+          "precision": 0.6559056853239312,
+          "recall": 0.8637133046380036,
+          "f1-score": 0.7456006679887277,
+          "support": 20677.0
+        },
+        "venting": {
+          "precision": 0.9998371070206874,
+          "recall": 0.5895687253866103,
+          "f1-score": 0.7417522658610272,
+          "support": 20822.0
+        },
+        "overheating": {
+          "precision": 0.9970625934629352,
+          "recall": 0.9492068334350213,
+          "f1-score": 0.9725463638257971,
+          "support": 19668.0
+        },
+        "voltage_drop": {
+          "precision": 0.9905744357752526,
+          "recall": 0.9502210166767129,
+          "f1-score": 0.9699782079220612,
+          "support": 19908.0
+        },
+        "swelling_venting": {
+          "precision": 0.7039274924471299,
+          "recall": 0.5147687430959128,
+          "f1-score": 0.5946680722390213,
+          "support": 20821.0
+        },
+        "full_runaway": {
+          "precision": 0.9146705411136418,
+          "recall": 0.8275482289409173,
+          "f1-score": 0.8689310428440863,
+          "support": 28147.0
+        },
+        "accuracy": 0.8702601977048062,
+        "macro avg": {
+          "precision": 0.8773998071426833,
+          "recall": 0.8132021741050541,
+          "f1-score": 0.8326285195289366,
+          "support": 220025.0
+        },
+        "weighted avg": {
+          "precision": 0.8784506026910525,
+          "recall": 0.8702601977048062,
+          "f1-score": 0.8647451315145882,
+          "support": 220025.0
+        }
+      }
+    },
+    "priority": {
+      "accuracy": 0.8775,
+      "report": {
+        "low": {
+          "precision": 0.8799231319796457,
+          "recall": 0.9973772532284234,
+          "f1-score": 0.934975908321396,
+          "support": 89982.0
+        },
+        "medium": {
+          "precision": 0.8240483041652908,
+          "recall": 0.8608599236171,
+          "f1-score": 0.8420519865514623,
+          "support": 40585.0
+        },
+        "high": {
+          "precision": 0.8770992807974857,
+          "recall": 0.707680579971686,
+          "f1-score": 0.7833341943482978,
+          "support": 64279.0
+        },
+        "critical": {
+          "precision": 0.963569054730554,
+          "recall": 0.9096866436315978,
+          "f1-score": 0.93585291113381,
+          "support": 25179.0
+        },
+        "accuracy": 0.877527553687081,
+        "macro avg": {
+          "precision": 0.8861599429182441,
+          "recall": 0.8689011001122018,
+          "f1-score": 0.8740537500887415,
+          "support": 220025.0
+        },
+        "weighted avg": {
+          "precision": 0.8783638840394636,
+          "recall": 0.877527553687081,
+          "f1-score": 0.8736346378126095,
+          "support": 220025.0
+        }
+      }
+    }
+  },
+  "detection": {
+    "full_runaway": {
+      "runs": 86,
+      "ml_detected_pct": 100.0,
+      "ml_median_s": 25.0,
+      "ml_any_fault_median_s": 7.0,
+      "old55_fired_pct": 0.0,
+      "old55_median_s": null,
+      "fw_critical_fired_pct": 100.0,
+      "fw_critical_median_s": 39.5
+    },
+    "overheating": {
+      "runs": 86,
+      "ml_detected_pct": 100.0,
+      "ml_median_s": 9.5,
+      "ml_any_fault_median_s": 9.5,
+      "old55_fired_pct": 1.2,
+      "old55_median_s": 393.0,
+      "fw_critical_fired_pct": 39.5,
+      "fw_critical_median_s": 105.5
+    },
+    "swelling": {
+      "runs": 86,
+      "ml_detected_pct": 100.0,
+      "ml_median_s": 15.0,
+      "ml_any_fault_median_s": 7.0,
+      "old55_fired_pct": 0.0,
+      "old55_median_s": null,
+      "fw_critical_fired_pct": 0.0,
+      "fw_critical_median_s": null
+    },
+    "swelling_venting": {
+      "runs": 86,
+      "ml_detected_pct": 100.0,
+      "ml_median_s": 23.5,
+      "ml_any_fault_median_s": 7.0,
+      "old55_fired_pct": 0.0,
+      "old55_median_s": null,
+      "fw_critical_fired_pct": 86.0,
+      "fw_critical_median_s": 41.0
+    },
+    "venting": {
+      "runs": 86,
+      "ml_detected_pct": 100.0,
+      "ml_median_s": 3.0,
+      "ml_any_fault_median_s": 3.0,
+      "old55_fired_pct": 0.0,
+      "old55_median_s": null,
+      "fw_critical_fired_pct": 0.0,
+      "fw_critical_median_s": null
+    },
+    "voltage_drop": {
+      "runs": 86,
+      "ml_detected_pct": 100.0,
+      "ml_median_s": 6.0,
+      "ml_any_fault_median_s": 6.0,
+      "old55_fired_pct": 0.0,
+      "old55_median_s": null,
+      "fw_critical_fired_pct": 0.0,
+      "fw_critical_median_s": null
+    },
+    "normal_runs_false_alarm_pct": 2.3,
+    "raw_unsmoothed": {
+      "full_runaway": {
+        "runs": 86,
+        "ml_detected_pct": 100.0,
+        "ml_median_s": 33.5,
+        "ml_any_fault_median_s": 4.0,
+        "old55_fired_pct": 0.0,
+        "old55_median_s": null,
+        "fw_critical_fired_pct": 100.0,
+        "fw_critical_median_s": 39.5
+      },
+      "overheating": {
+        "runs": 86,
+        "ml_detected_pct": 100.0,
+        "ml_median_s": 8.0,
+        "ml_any_fault_median_s": 8.0,
+        "old55_fired_pct": 1.2,
+        "old55_median_s": 393.0,
+        "fw_critical_fired_pct": 39.5,
+        "fw_critical_median_s": 105.5
+      },
+      "swelling": {
+        "runs": 86,
+        "ml_detected_pct": 100.0,
+        "ml_median_s": 16.0,
+        "ml_any_fault_median_s": 4.0,
+        "old55_fired_pct": 0.0,
+        "old55_median_s": null,
+        "fw_critical_fired_pct": 0.0,
+        "fw_critical_median_s": null
+      },
+      "swelling_venting": {
+        "runs": 86,
+        "ml_detected_pct": 100.0,
+        "ml_median_s": 29.0,
+        "ml_any_fault_median_s": 4.0,
+        "old55_fired_pct": 0.0,
+        "old55_median_s": null,
+        "fw_critical_fired_pct": 86.0,
+        "fw_critical_median_s": 41.0
+      },
+      "venting": {
+        "runs": 86,
+        "ml_detected_pct": 100.0,
+        "ml_median_s": 1.0,
+        "ml_any_fault_median_s": 1.0,
+        "old55_fired_pct": 0.0,
+        "old55_median_s": null,
+        "fw_critical_fired_pct": 0.0,
+        "fw_critical_median_s": null
+      },
+      "voltage_drop": {
+        "runs": 86,
+        "ml_detected_pct": 100.0,
+        "ml_median_s": 4.0,
+        "ml_any_fault_median_s": 4.0,
+        "old55_fired_pct": 0.0,
+        "old55_median_s": null,
+        "fw_critical_fired_pct": 0.0,
+        "fw_critical_median_s": null
+      },
+      "normal_runs_false_alarm_pct": 3.5
+    }
+  },
+  "feature_importance": {
+    "T_max": 0.0208,
+    "T2": 0.0209,
+    "T2_rise_c_per_min": 0.0288,
+    "T_rise_max_c_per_min": 0.0186,
+    "neigh_diff_max": 0.0616,
+    "vdrop_10s": 0.0041,
+    "V_min": 0.1052,
+    "V_below_others": 0.083,
+    "T2_rise_60s_c_per_min": 0.1071,
+    "swell_now": 0.1128,
+    "swell_slope": 0.0181,
+    "swell_max_long": 0.1696,
+    "hiss_now": 0.0027,
+    "hiss_count_10s": 0.0103,
+    "hiss_max_long": 0.1409,
+    "temp_band": 0.0003,
+    "time_above_45": 0.0002,
+    "fw_total": 0.095
+  }
+}

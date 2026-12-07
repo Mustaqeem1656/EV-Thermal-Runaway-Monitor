@@ -1,0 +1,29 @@
+{
+  "mode": "QLoRA 4-bit",
+  "eval_loss_before": 2.0823545455932617,
+  "eval_loss_after": 0.026014268398284912,
+  "train_minutes": 46.2,
+  "lora": {
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "train": {
+    "epochs": 2,
+    "lr": 0.0002,
+    "batch": 2,
+    "grad_accum": 8,
+    "max_len": 1280
+  },
+  "n_train": 1345,
+  "n_eval": 149
+}

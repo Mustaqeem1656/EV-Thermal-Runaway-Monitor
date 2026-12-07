@@ -1,0 +1,144 @@
+Loading Qwen2.5-1.5B (merged LoRA) + warm-up ...
+WARNING:pipeline:event full_runaway/high: classifier claims ['venting'] but sensors do not show it
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'sentence-transformers/all-MiniLM-L6-v2'.
+WARNING:huggingface_hub.hf_api:Could not reach the Hub (Cannot reach https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'sentence-transformers/all-MiniLM-L6-v2'.
+WARNING:pipeline:event full_runaway/critical: classifier claims ['venting'] but sensors do not show it
+WARNING:pipeline:event full_runaway/high: classifier claims ['venting'] but sensors do not show it
+  loaded on cuda (torch.bfloat16), adapter merged=True, compiled=True, ready in 87s
+
+
+=== SIMULATING: normal (40 s) ===
+  t=   9s  classifier -> normal           low      conf=0.84 | T2=25.8C swell=2% hiss=0s firmware=NORMAL
+
+=== SIMULATING: swelling (60 s) ===
+  t=  50s  classifier -> swelling_venting high     conf=0.27 | T2=25.7C swell=12% hiss=0s firmware=NORMAL
+  t=  52s  classifier -> full_runaway     high     conf=0.34 | T2=25.6C swell=17% hiss=0s firmware=NORMAL
+   >>> EVENT #1: full_runaway/high -> source=LLM (22.75 s)  consistency=mismatch  report_source=llm
+       sensors do NOT show: venting; confidence 0.351 -> 0.175
+       STATUS: UNCERTAIN - HIGH
+       WHAT IS HAPPENING: Only the early sign is present: cell 2 is swollen, with no venting hiss and no abnormal heating. Cell 2 is swollen: the flex sensor reads 24.1 % (peak 24.1 % in the last 2 min). There is no venting hiss. Temperature stable (hottest cell 26.8 C). Temperatures are 26.8/25.8/25.7 C.
+       LIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit the early swelling stage.
+       IMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The pack relay is still closed; the firmware decides when to cut it.
+       INSPECTION / NEXT STEPS: Re-check the sensors (flex, microphone, thermistors) and inspect cell
+  t=  55s  classifier -> swelling         high     conf=0.37 | T2=25.8C swell=25% hiss=0s firmware=SUSPICIOUS
+  t=  56s  classifier -> full_runaway     high     conf=0.36 | T2=25.7C swell=27% hiss=0s firmware=SUSPICIOUS
+  t=  62s  classifier -> swelling         high     conf=0.39 | T2=25.7C swell=34% hiss=0s firmware=SUSPICIOUS
+   >>> EVENT #2: swelling/high -> source=LLM (5.76 s)  consistency=ok  report_source=llm
+       STATUS: UNCERTAIN - HIGH
+       WHAT IS HAPPENING: Signals are mixed and the diagnosis is uncertain. Cell 2 swelled to a peak of 35.6 % in the last 2 min and the flex sensor is still reporting 35.4 %, so the swelling is not fully eased. No venting hiss detected. There is no abnormal heating: temperature is stable at 26.6 C on the hottest cell. Temperatures are 26.6/25.7/25.6 C.
+       LIKELY CAUSE: Gas built up inside cell 2 earlier. The falling flex reading suggests the pressure is easing, but a cell that has swollen stays damaged.
+       IMMEDIATE ACTIONS: 1. Monitor closely; do not take further action on this reading alone. 2. Stop charging or discharging the pack. 3. Do not press, puncture or flatten the swollen cell. 4. Ventilate the area and watch for hiss or heating. 5. The firmware has not cut the pack yet; it will act on its own thresholds.
+       INSPECTION / NEXT STEPS: Inspec
+  t=  69s  classifier -> swelling         medium   conf=0.47 | T2=25.9C swell=34% hiss=0s firmware=SUSPICIOUS
+
+=== SIMULATING: normal (150 s) ===
+  t= 114s  classifier -> full_runaway     medium   conf=0.42 | T2=26.5C swell=18% hiss=0s firmware=SUSPICIOUS
+  t= 118s  classifier -> swelling         medium   conf=0.42 | T2=26.5C swell=13% hiss=0s firmware=NORMAL
+  t= 126s  classifier -> full_runaway     medium   conf=0.35 | T2=26.9C swell=11% hiss=0s firmware=SUSPICIOUS
+  t= 127s  classifier -> full_runaway     critical conf=0.38 | T2=26.8C swell=8% hiss=0s firmware=SUSPICIOUS
+   >>> EVENT #3: full_runaway/critical -> source=LLM (5.61 s)  consistency=mismatch  report_source=llm
+       sensors do NOT show: venting; confidence 0.435 -> 0.217
+       STATUS: UNCERTAIN - CRITICAL
+       WHAT IS HAPPENING: Cell 2 swelled to a peak of 36.6 % but the flex sensor is going down again (9.0 %), so the swelling is easing. No venting hiss detected. Cell 2 is heating: T2 is 27.3 C, rising at 2.7 C/min and 0.5 C above its neighbours. Voltages are balanced. Temperatures are 27.3/27.0/26.6 C.
+       LIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit only the signs listed above.
+       IMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The firmware has not cut the pack yet; it will act on its own thresholds.
+       INSPECTION / NEXT STEPS: If the signs above persist, inspect cell 2 once it is cool
+  t= 133s  classifier -> full_runaway     low      conf=0.30 | T2=26.7C swell=6% hiss=0s firmware=NORMAL
+  t= 134s  classifier -> normal           low      conf=0.32 | T2=26.7C swell=6% hiss=0s firmware=NORMAL
+  t= 139s  classifier -> full_runaway     low      conf=0.31 | T2=27.2C swell=5% hiss=0s firmware=NORMAL
+  t= 141s  classifier -> normal           low      conf=0.29 | T2=27.1C swell=4% hiss=0s firmware=NORMAL
+  t= 142s  classifier -> full_runaway     low      conf=0.32 | T2=27.1C swell=6% hiss=0s firmware=NORMAL
+  t= 143s  classifier -> full_runaway     critical conf=0.33 | T2=27.2C swell=6% hiss=0s firmware=NORMAL
+  t= 145s  classifier -> full_runaway     low      conf=0.34 | T2=27.3C swell=5% hiss=0s firmware=NORMAL
+  t= 146s  classifier -> full_runaway     critical conf=0.38 | T2=27.4C swell=5% hiss=0s firmware=NORMAL
+  t= 149s  classifier -> full_runaway     low      conf=0.31 | T2=27.4C swell=3% hiss=0s firmware=NORMAL
+  t= 150s  classifier -> normal           low      conf=0.31 | T2=27.2C swell=3% hiss=0s firmware=NORMAL
+  t= 165s  classifier -> full_runaway     low      conf=0.32 | T2=27.6C swell=4% hiss=0s firmware=NORMAL
+  t= 168s  classifier -> normal           low      conf=0.33 | T2=27.6C swell=1% hiss=0s firmware=NORMAL
+
+=== SIMULATING: venting (40 s) ===
+  t= 259s  classifier -> normal           high     conf=0.42 | T2=28.8C swell=0% hiss=5s firmware=SUSPICIOUS
+  t= 260s  classifier -> venting          high     conf=0.57 | T2=28.8C swell=0% hiss=0s firmware=NORMAL
+   >>> EVENT #4: venting/high -> source=LLM (5.07 s)  consistency=ok  report_source=llm
+       STATUS: HIGH
+       WHAT IS HAPPENING: No swelling (flex sensor 1.0 %). The cell has vented: a 5 s hiss was heard in the last 2 min and it has now stopped. There is no abnormal heating: temperature is stable at 29.1 C on the hottest cell. Temperatures are 29.1/28.7/28.6 C.
+       LIKELY CAUSE: Pressure inside a cell exceeded its vent limit and gas escaped.
+       IMMEDIATE ACTIONS: 1. Keep people away from the rig and ventilate the area. 2. Keep sparks and flames away; the cell itself is hot and will burn. 3. Make sure the pack stays disconnected and the fan is running. 4. The firmware has not cut the pack yet; it will act on its own thresholds.
+       INSPECTION / NEXT STEPS: Treat the cell as permanently damaged. Inspect it only after it has cooled and the area is ventilated.
+       CONFIDENCE & NOTES: Classifier confidence 0.73; runner-up normal (0.13); hottest cell is 29.1 C, below t
+
+=== SIMULATING: normal (150 s) ===
+  t= 406s  classifier -> normal           low      conf=0.55 | T2=27.9C swell=1% hiss=0s firmware=NORMAL
+
+=== SIMULATING: full_runaway (240 s) ===
+  t= 452s  classifier -> normal           high     conf=0.30 | T2=27.7C swell=4% hiss=0s firmware=NORMAL
+  t= 453s  classifier -> full_runaway     high     conf=0.32 | T2=27.4C swell=6% hiss=0s firmware=NORMAL
+   >>> EVENT #5: full_runaway/high -> source=LLM (5.65 s)  consistency=mismatch  report_source=llm
+       sensors do NOT show: venting; confidence 0.345 -> 0.172
+       STATUS: UNCERTAIN - HIGH
+       WHAT IS HAPPENING: Only the early sign is present: cell 2 is swollen, with no venting hiss and no abnormal heating. Cell 2 is swollen: the flex sensor reads 8.0 % (peak 8.0 % in the last 2 min). There is no venting hiss. Temperature stable (hottest cell 27.4 C). Temperatures are 26.9/27.4/26.9 C.
+       LIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit the early swelling stage.
+       IMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The firmware has not cut the pack yet; it will act on its own thresholds.
+       INSPECTION / NEXT STEPS: Re-check the sensors (flex, microphone, thermistors) and inspect cWARNING:pipeline:event full_runaway/high: classifier claims ['venting'] but sensors do not show it
+
+  t= 461s  classifier -> swelling_venting high     conf=0.35 | T2=27.5C swell=12% hiss=0s firmware=NORMAL
+  t= 462s  classifier -> full_runaway     high     conf=0.35 | T2=27.5C swell=14% hiss=0s firmware=NORMAL
+  t= 479s  classifier -> swelling         high     conf=0.38 | T2=27.4C swell=29% hiss=0s firmware=SUSPICIOUS
+   >>> EVENT #6: swelling/high -> source=RAG_CACHE (42 ms)  consistency=ok  report_source=rag_cache
+       STATUS: UNCERTAIN - HIGH
+       WHAT IS HAPPENING: Signals are mixed and the diagnosis is uncertain. Cell 2 swelled to a peak of 35.6 % in the last 2 min and the flex sensor is still reporting 35.4 %, so the swelling is not fully eased. No venting hiss detected. There is no abnormal heating: temperature is stable at 26.6 C on the hottest cell. Temperatures are 26.6/25.7/25.6 C.
+       LIKELY CAUSE: Gas built up inside cell 2 earlier. The falling flex reading suggests the pressure is easing, but a cell that has swollen stays damaged.
+       IMMEDIATE ACTIONS: 1. Monitor closely; do not take further action on this reading alone. 2. Stop charging or discharging the pack. 3. Do not press, puncture or flatten the swollen cell. 4. Ventilate the area and watch for hiss or heating. 5. The firmware has not cut the pack yet; it will act on its own thresholds.
+       INSPECTION / NEXT STEPS: Inspec
+  t= 488s  classifier -> swelling         medium   conf=0.47 | T2=27.3C swell=27% hiss=0s firmware=SUSPICIOUS
+  t= 498s  classifier -> swelling         high     conf=0.50 | T2=27.5C swell=28% hiss=2s firmware=SUSPICIOUS
+  t= 499s  classifier -> full_runaway     high     conf=0.35 | T2=27.4C swell=26% hiss=3s firmware=CRITICAL
+  t= 503s  classifier -> full_runaway     critical conf=0.55 | T2=27.4C swell=26% hiss=7s firmware=CRITICAL
+   >>> EVENT #7: full_runaway/critical -> source=LLM (5.61 s)  consistency=ok  report_source=llm
+       STATUS: CRITICAL
+       WHAT IS HAPPENING: Thermal runaway sequence: swelling, then venting, no abnormal heating yet. Cell 2 swelled to a peak of 28.7 % in the last 2 min and the flex sensor is still reporting 27.7 %, so the swelling is easing. Venting hiss detected: 9 s of continuous hiss right now (longest 9 s in the last 10 s). Temperatures are stable; the hottest cell is 27.4 C. Voltages are balanced. Temperatures are 27.2/27.4/26.7 C.
+       LIKELY CAUSE: Gas built up inside the cell and was released.
+       IMMEDIATE ACTIONS: 1. Evacuate the immediate area and follow the lab's emergency procedure. 2. Do not touch or move the pack while it is venting. 3. Keep ventilation running; keep ignition sources away. 4. The firmware has already cut the pack (relay open). Do not reconnect it.
+       INSPECTION / NEXT STEPS: After the event is fully over and cooled: do not reuse any cell in the
+  t= 527s  classifier -> swelling_venting high     conf=0.56 | T2=27.4C swell=27% hiss=0s firmware=SUSPICIOUS
+  t= 538s  classifier -> full_runaway     high     conf=0.51 | T2=27.5C swell=28% hiss=0s firmware=SUSPICIOUS
+  t= 539s  classifier -> full_runaway     critical conf=0.59 | T2=27.5C swell=26% hiss=0s firmware=SUSPICIOUS
+  t= 546s  classifier -> swelling_venting high     conf=0.53 | T2=27.7C swell=29% hiss=0s firmware=SUSPICIOUS
+  t= 548s  classifier -> full_runaway     critical conf=0.53 | T2=27.9C swell=28% hiss=0s firmware=SUSPICIOUS
+
+=== SIMULATING: normal (200 s) ===
+  t= 708s  classifier -> normal           low      conf=0.36 | T2=34.8C swell=7% hiss=0s firmware=SUSPICIOUS
+
+=== SIMULATING: full_runaway (240 s) ===
+  t= 890s  classifier -> normal           high     conf=0.38 | T2=27.9C swell=13% hiss=0s firmware=NORMAL
+  t= 891s  classifier -> swelling         high     conf=0.27 | T2=28.0C swell=15% hiss=0s firmware=NORMAL
+  t= 892s  classifier -> full_runaway     high     conf=0.35 | T2=27.8C swell=17% hiss=0s firmware=NORMAL
+   >>> EVENT #8: full_runaway/high -> source=LLM (5.71 s)  consistency=mismatch  report_source=llm
+       sensors do NOT show: venting; confidence 0.377 -> 0.189
+       STATUS: UNCERTAIN - HIGH
+       WHAT IS HAPPENING: Only the early sign is present: cell 2 is swollen, with no venting hiss and no abnormal heating. Cell 2 is swollen: the flex sensor reads 22.6 % (peak 22.6 % in the last 2 min). There is no venting hiss. Temperature stable (hottest cell 27.9 C). Temperatures are 26.9/27.9/26.9 C.
+       LIKELY CAUSE: Diagnosis uncertain. The classifier suggested full runaway, but the sensors do not show venting, so this is not confirmed. The readings fit the early swelling stage.
+       IMMEDIATE ACTIONS: 1. Monitor closely and re-check in the next 10-30 s. 2. Keep people at a safe distance from the rig until the readings settle. 3. Do not press, puncture or flatten the swollen cell. 4. The pack relay is still closed; the firmware decides when to cut it.
+       INSPECTION / NEXT STEPS: Re-check the sensors (flex, microphone, thermistors) and inspect cell
+  t= 899s  classifier -> swelling         high     conf=0.38 | T2=27.7C swell=26% hiss=0s firmware=SUSPICIOUS
+  t= 901s  classifier -> full_runaway     high     conf=0.38 | T2=27.8C swell=25% hiss=0s firmware=SUSPICIOUS
+  t= 906s  classifier -> swelling         high     conf=0.39 | T2=27.7C swell=25% hiss=0s firmware=SUSPICIOUS
+  t= 908s  classifier -> swelling         medium   conf=0.50 | T2=27.8C swell=26% hiss=0s firmware=SUSPICIOUS
+  t= 919s  classifier -> swelling         high     conf=0.44 | T2=27.5C swell=27% hiss=2s firmware=SUSPICIOUS
+  t= 920s  classifier -> swelling_venting high     conf=0.37 | T2=27.7C swell=27% hiss=3s firmware=CRITICAL
+  t= 921s  classifier -> full_runaway     high     conf=0.43 | T2=27.6C swell=26% hiss=4s firmware=CRITICAL
+  t= 924s  classifier -> full_runaway     critical conf=0.57 | T2=27.6C swell=24% hiss=7s firmware=CRITICAL
+   >>> EVENT #9: full_runaway/critical -> source=RAG_CACHE (35 ms)  consistency=ok  report_source=rag_cache
+       STATUS: CRITICAL
+       WHAT IS HAPPENING: Thermal runaway sequence: swelling, then venting, no abnormal heating yet. Cell 2 swelled to a peak of 28.7 % in the last 2 min and the flex sensor is still reporting 27.7 %, so the swelling is easing. Venting hiss detected: 9 s of continuous hiss right now (longest 9 s in the last 10 s). Temperatures are stable; the hottest cell is 27.4 C. Voltages are balanced. Temperatures are 27.2/27.4/26.7 C.
+       LIKELY CAUSE: Gas built up inside the cell and was released.
+       IMMEDIATE ACTIONS: 1. Evacuate the immediate area and follow the lab's emergency procedure. 2. Do not touch or move the pack while it is venting. 3. Keep ventilation running; keep ignition sources away. 4. The firmware has already cut the pack (relay open). Do not reconnect it.
+       INSPECTION / NEXT STEPS: After the event is fully over and cooled: do not reuse any cell in the
+  t= 940s  classifier -> swelling_venting high     conf=0.54 | T2=27.3C swell=26% hiss=0s firmware=SUSPICIOUS
+  t= 958s  classifier -> full_runaway     critical conf=0.51 | T2=28.0C swell=28% hiss=0s firmware=SUSPICIOUS
+
+================ SUMMARY ================
+events: 9  | LLM: 7  | RAG cache hits: 2  | template: 0  | template_fallback: 0  | classifier/sensor mismatches: 4
+LLM report latency:  avg 7.14 s, worst 17.52 s
+RAG cache latency:   avg 38 ms
+stored cases: 3   event log: C:\Users\Mustaqeem\Github\EV Thermal Runaway Monitor\ev-runaway-ai\backend\data\demo_events.sqlite

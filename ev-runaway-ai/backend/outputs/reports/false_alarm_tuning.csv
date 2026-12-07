@@ -1,0 +1,9 @@
+,false_alarm_pct,fault_acc_pct,priority_acc_pct,detected_pct,mean_detect_s,mean_any_fault_s
+A baseline,15.1,87.2,88.0,100.0,18.1,6.2
+B + threshold 0.35,15.1,87.1,88.0,100.0,19.5,7.2
+C + hard normals (no threshold),52.3,77.6,88.0,100.0,18.5,3.7
+C + hard normals + threshold 0.35,51.2,77.6,88.0,100.0,19.7,4.5
+D + 400 trees + threshold 0.35,51.2,77.7,88.0,100.0,20.0,4.4
+E unbalanced + threshold 0.35,7.0,87.0,88.0,100.0,19.4,8.5
+F unbalanced + hard normals + more trees (no thr),2.3,86.9,87.8,100.0,17.6,7.6
+F unbalanced + hard normals + more trees + thr 0.35,2.3,86.8,87.8,100.0,19.6,9.4

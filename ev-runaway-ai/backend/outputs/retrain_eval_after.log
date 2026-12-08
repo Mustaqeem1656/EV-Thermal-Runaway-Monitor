@@ -1,9 +1,0 @@
-WARNING:pipeline:event full_runaway/high: classifier claims ['venting'] but sensors do not show it
-Could not reach the Hub (Cannot reach https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'sentence-transformers/all-MiniLM-L6-v2'.
-WARNING:huggingface_hub.hf_api:Could not reach the Hub (Cannot reach https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'sentence-transformers/all-MiniLM-L6-v2'.
-WARNING:pipeline:event full_runaway/critical: classifier claims ['venting'] but sensors do not show it
-WARNING:pipeline:event full_runaway/high: classifier claims ['venting'] but sensors do not show it
-WARNING:pipeline:event full_runaway/high: classifier claims ['venting'] but sensors do not show it
-model C:\Users\Mustaqeem\Github\EV Thermal Runaway Monitor\ev-runaway-ai\backend\models\qwen_merged compiled=True evidence_line=True
-heldout {'n': 50, 'pass': 50, 'pass_rate': 1.0, 'fallback': 0, 'fallback_rate': 0.0, 'mismatch_n': 16, 'mismatch_uncertain': 16, 'avg_time_s': 5.45}
-demo {'events': 9, 'rag_hits': 2, 'template_low_prio': 0, 'n': 7, 'pass': 7, 'pass_rate': 1.0, 'fallback': 0, 'fallback_rate': 0.0, 'mismatch_n': 4, 'mismatch_uncertain': 4, 'avg_time_s': 6.98}

@@ -33,3 +33,6 @@ Thumbs.db
 *.joblib
 
 .claude/
+
+.claude/
+*.log

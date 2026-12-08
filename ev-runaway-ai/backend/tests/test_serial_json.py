@@ -109,3 +109,28 @@ def test_serial_log_ring_buffer():
     assert tail[0]["line"] == "line 120" and tail[-1]["line"] == f"line {C.SERIAL_LOG_LINES + 119}"
     assert [e["line"] for e in log.tail(3)] == ["line 617", "line 618", "line 619"]
     assert len(got) == 620 and all("ts" in e and "seq" in e for e in tail)
+
+
+def test_rows_keep_receive_time_when_consumer_is_slow():
+    """Lines are stamped when read, not when processed: a slow consumer must not bunch timestamps."""
+    import time as _t
+    lines = [DATA.replace('"t_s":12', f'"t_s":{i}').encode() + b"\n" for i in range(5)]
+
+    class SlowPort(FakePort):
+        def readline(self):
+            _t.sleep(0.05)                   # ESP32 sends a line every 50 ms
+            return super().readline()
+
+    stop = threading.Event()
+    src = SerialSource("COM5", opener=lambda p, b: SlowPort(lines), reconnect_s=0.01)
+    rows = []
+    for row in src.rows(stop):
+        _t.sleep(0.2)                        # consumer is 4x slower than the ESP32
+        rows.append(row)
+        if len(rows) == 5:
+            stop.set()
+    assert [r["t_s"] for r in rows] == [0, 1, 2, 3, 4]        # exactly one row per data line
+    seqs = [r["rx_seq"] for r in rows]
+    assert seqs == sorted(set(seqs))
+    gaps = [b["rx_ts"] - a["rx_ts"] for a, b in zip(rows, rows[1:])]
+    assert all(0.03 <= g <= 0.12 for g in gaps), gaps          # the ESP32's 50 ms spacing, not the consumer's 200 ms

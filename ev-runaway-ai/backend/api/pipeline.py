@@ -114,6 +114,9 @@ class Pipeline:
 
     # ------------------------------------------------------------ per-second step
     def process(self, row: dict) -> dict:
+        if "rx_ts" not in row:          # simulator / replay rows: stamp them here (serial rows are stamped on read)
+            from ingest.serial_reader import RX_BOOT, RX_SEQ
+            row = {**row, "rx_ts": round(time.time(), 3), "rx_seq": next(RX_SEQ), "rx_boot": RX_BOOT}
         self.window.append(row)
         result = None
         if len(self.window) >= C.FEATURE_WINDOW_S:

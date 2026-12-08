@@ -19,7 +19,10 @@ export interface Reading {
   status: 'NORMAL' | 'SUSPICIOUS' | 'CRITICAL' | string
   packOn?: number
   fan_on?: number
-  at: number // browser time (ms) when it arrived
+  rx_ts?: number // backend receive time of the ESP32 line (epoch s, ms precision)
+  rx_seq?: number // backend row id: one per ESP32 data line, used to drop duplicates
+  rx_boot?: number // backend run id: rx_seq restarts at 1 when the backend restarts
+  at: number // receive time in ms (rx_ts, or browser time if the backend did not stamp it)
 }
 export interface Classification {
   fault_type: string
@@ -96,8 +99,15 @@ let lastStatus: string | null = null
 let lastPack: number | null = null
 let lastSwell: number | null = null
 let lastConn: ConnState | null = null
+const toReading = (raw: any, fallbackAt: number): Reading => ({ ...raw, at: raw.rx_ts != null ? raw.rx_ts * 1000 : fallbackAt })
+// Duplicate = a row with the same (rx_boot, rx_seq) AND the same ESP32 t_s is already in the buffer.
+// Never compare against a running max: rx_seq restarts at 1 when the backend restarts, and that froze the table.
+const isDup = (r: Reading) => r.rx_seq != null && store.readings.some((x) => x.rx_seq === r.rx_seq && x.rx_boot === r.rx_boot && x.t_s === r.t_s)
+const seqKey = (r: Reading) => (r.rx_seq != null ? `${r.rx_boot ?? 0}:${r.rx_seq}` : `at${r.at}`)
+
 function onReading(msg: any) {
-  const r: Reading = { ...msg.reading, at: Date.now() }
+  const r = toReading(msg.reading, Date.now())
+  if (isDup(r)) return // already have it (e.g. from /api/history)
   store.readings = [...store.readings.slice(-599), r]
   applyReading(r)
   if (msg.classification) store.classification = msg.classification
@@ -155,9 +165,12 @@ async function loadInitial() {
     store.events = ev.events
     store.serial = sl.lines
     const now = Date.now()
-    const rs: Reading[] = hist.readings.map((r: any, i: number, a: any[]) => ({ ...r, at: now - (a.length - 1 - i) * 1000 }))
+    const rs: Reading[] = hist.readings.map((r: any, i: number, a: any[]) => toReading(r, now - (a.length - 1 - i) * 1000))
     if (rs.length && store.readings.length < rs.length) {
-      store.readings = rs.slice(-600)
+      // merge with what already came over the WebSocket: one row per rx_seq, in receive order
+      const bySeq = new Map<string, Reading>()
+      for (const r of [...rs, ...store.readings]) bySeq.set(seqKey(r), r)
+      store.readings = [...bySeq.values()].sort((a, b) => a.at - b.at || (a.rx_seq ?? 0) - (b.rx_seq ?? 0)).slice(-600)
       live.history = rs.map((r) => Math.max(r.T1, r.T2, r.T3)).slice(-300)
       applyReading(rs[rs.length - 1])
       live.history = live.history.slice(0, -1)
@@ -269,7 +282,7 @@ export function cellStats(k: number) {
 }
 
 export function readingsCsv(): string {
-  const head = 'time,t_s,T M5 (Cell 1) C,T M6 (Cell 2) C,T M7 (Cell 3) C,V M5 (Cell 1) V,V M6 (Cell 2) V,V M7 (Cell 3) V,Swell M6 (Cell 2) %,Hiss pack s,Status,Pack on,Fan on'
+  const head = 'rx_time,t_s,T M5 (Cell 1) C,T M6 (Cell 2) C,T M7 (Cell 3) C,V M5 (Cell 1) V,V M6 (Cell 2) V,V M7 (Cell 3) V,Swell M6 (Cell 2) %,Hiss pack s,Status,Pack on,Fan on'
   const rows = store.readings.map((r) =>
     [new Date(r.at).toISOString(), r.t_s, r.T1, r.T2, r.T3, r.V1, r.V2, r.V3, r.swell_pct, r.hiss_s, r.status, r.packOn ?? '', r.fan_on ?? ''].join(','),
   )

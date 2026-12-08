@@ -22,8 +22,10 @@ This module only READS. Nothing is ever written to the ESP32.
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import logging
+import queue
 import sys
 import threading
 import time
@@ -37,6 +39,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import config as C  # noqa: E402
 
 log = logging.getLogger("serial")
+RX_SEQ = itertools.count(1)   # process-wide row id: unique across sources and reconnects
+RX_BOOT = int(time.time() * 1000)  # backend run id: rx_seq restarts at 1 on every backend start
 INT_COLS = {"t_s", "hiss_s", "S1", "S2", "S3", "total", "oldAlarm", "packOn"}
 
 
@@ -129,10 +133,10 @@ class SerialLog:
         self.seq = 0
         self.listeners: list[Callable[[dict], None]] = []
 
-    def add(self, text: str, kind: str = "noise") -> dict:
+    def add(self, text: str, kind: str = "noise", ts: float | None = None) -> dict:
         with self.lock:
             self.seq += 1
-            entry = {"seq": self.seq, "ts": time.time(), "kind": kind, "line": text.rstrip("\r\n")}
+            entry = {"seq": self.seq, "ts": time.time() if ts is None else ts, "kind": kind, "line": text.rstrip("\r\n")}
             self.lines.append(entry)
         for fn in list(self.listeners):
             try:
@@ -183,20 +187,42 @@ class SerialSource:
                 except Exception:
                     log.exception("state listener failed")
 
-    def handle_line(self, text: str) -> dict | None:
-        """Log one raw line and return a reading row (or None)."""
+    def handle_line(self, text: str, rx_ts: float | None = None) -> dict | None:
+        """Log one raw line and return a reading row (or None).
+
+        rx_ts is the backend receive time of the line (epoch s, stamped when it was read off the port);
+        data rows carry it as "rx_ts" plus a unique, increasing "rx_seq" (one row per ESP32 data line)."""
+        rx_ts = time.time() if rx_ts is None else rx_ts
         c = classify_line(text)
         if self.serial_log is not None and text.strip():
-            self.serial_log.add(text, c["kind"])
+            self.serial_log.add(text, c["kind"], ts=rx_ts)
         if c["kind"] == "info":
             self.info.append(c["msg"])
         elif c["kind"] == "result":
             self.last_result = c["result"]
         elif c["kind"] in ("data", "csv"):
-            return self._derived.add(c["row"])
+            return {**self._derived.add(c["row"]), "rx_ts": round(rx_ts, 3), "rx_seq": next(RX_SEQ), "rx_boot": RX_BOOT}
         return None
 
     def rows(self, stop: threading.Event) -> Iterator[dict]:
+        """Lines are read and time-stamped on a separate thread, so a slow consumer (classifier, LLM)
+        only builds a queue: every row keeps the time it was actually received."""
+        q: queue.Queue = queue.Queue()
+        t = threading.Thread(target=self._read_loop, args=(stop, q), daemon=True, name=f"serial-{self.port}")
+        t.start()
+        try:
+            while not (stop.is_set() and q.empty()):
+                try:
+                    row = q.get(timeout=0.2)
+                except queue.Empty:
+                    if not t.is_alive():
+                        break
+                    continue
+                yield row
+        finally:
+            t.join(timeout=3)                  # readline times out after 1 s, then the port is closed
+
+    def _read_loop(self, stop: threading.Event, out: "queue.Queue[dict]"):
         while not stop.is_set():
             try:
                 ser = self._open()
@@ -212,6 +238,7 @@ class SerialSource:
             try:
                 while not stop.is_set():
                     chunk = ser.readline()
+                    rx_ts = time.time()                 # receive time of this line, before any processing
                     if not chunk:
                         continue
                     pending += chunk
@@ -220,9 +247,9 @@ class SerialSource:
                             pending = b""
                         continue
                     text, pending = pending.decode("utf-8", errors="replace"), b""
-                    row = self.handle_line(text)
+                    row = self.handle_line(text, rx_ts)
                     if row:
-                        yield row
+                        out.put(row)
             except Exception as e:                       # cable unplugged mid-read
                 self.last_error = f"{type(e).__name__}: {e}"
                 self._set_connected(False)

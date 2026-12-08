@@ -94,9 +94,13 @@ button { font-family: inherit; }
 .logcard { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .logbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .logscroll { flex: 1; overflow: auto; border-radius: 12px; background: #141512; scrollbar-width: thin; scrollbar-color: #3a3b35 transparent; }
-.logt { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; }
-.logt th { position: sticky; top: 0; background: #1d1e1a; color: var(--muted); font-weight: 600; text-align: right; padding: 6px 5px; white-space: nowrap; font-size: 10.5px; }
-.logt td { text-align: right; padding: 3px 5px; border-top: 1px solid #22231f; color: var(--ivory2); white-space: nowrap; }
+.logscroll:has(.logt) { overflow-x: hidden; }
+.logt { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+.logt col.c-time { width: 84px; } .logt col.c-ts { width: 42px; } .logt col.c-hiss { width: 34px; } .logt col.c-status { width: 76px; }
+.logt th { position: sticky; top: 0; z-index: 1; background: #1d1e1a; color: var(--muted); font-weight: 600; text-align: right; padding: 5px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; cursor: help; }
+.logt td { text-align: right; padding: 3px 3px; border-top: 1px solid #22231f; color: var(--ivory2); white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.logt .st { position: sticky; right: 0; background: #141512; text-align: center; font-weight: 600; font-size: 10px; letter-spacing: .02em; }
+.logt th.st { background: #1d1e1a; z-index: 2; }
 .logt th:first-child, .logt td:first-child { text-align: left; }
 .serialmon { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 11.5px; line-height: 1.45; padding: 8px 10px; color: var(--ivory2); }
 .sl { white-space: pre-wrap; word-break: break-all; }

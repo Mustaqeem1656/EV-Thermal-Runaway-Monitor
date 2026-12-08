@@ -80,6 +80,7 @@ const hhmm = (ms: number, sec = false) => {
   const p = (n: number) => String(n).padStart(2, '0')
   return `${p(d.getHours())}:${p(d.getMinutes())}${sec ? ':' + p(d.getSeconds()) : ''}`
 }
+const hhmmss = (ms: number) => `${hhmm(ms, true)}.${String(Math.floor(ms % 1000)).padStart(3, '0')}`
 const espColor = (s?: string) => (s === 'CRITICAL' ? C.red : s === 'SUSPICIOUS' ? C.amber : C.olive2)
 const consColor = (c?: string | null) => (c === 'mismatch' ? C.amber : c ? C.olive2 : C.muted)
 
@@ -208,20 +209,28 @@ function LogCard() {
       {mode === 'readings' ? (
         <div className="logscroll">
           <table className="logt">
+            <colgroup>
+              <col className="c-time" /><col className="c-ts" />
+              <col /><col /><col /><col /><col /><col /><col className="c-hiss" /><col className="c-status" />
+            </colgroup>
             <thead>
               <tr>
-                <th>Time</th><th>T M5 (Cell 1)</th><th>T M6 (Cell 2)</th><th>T M7 (Cell 3)</th>
-                <th>V M5 (Cell 1)</th><th>V M6 (Cell 2)</th><th>V M7 (Cell 3)</th><th>Swell M6 %</th><th>Hiss pack s</th><th>Status</th>
+                <th title="Time the backend received this ESP32 line">Received</th>
+                <th title="ESP32 uptime t_s (seconds)">t_s</th>
+                <th title="Temperature M5 · Cell 1 (°C)">T M5</th><th title="Temperature M6 · Cell 2 (°C)">T M6</th><th title="Temperature M7 · Cell 3 (°C)">T M7</th>
+                <th title="Voltage M5 · Cell 1 (V)">V M5</th><th title="Voltage M6 · Cell 2 (V)">V M6</th><th title="Voltage M7 · Cell 3 (V)">V M7</th>
+                <th title="Hiss (gas venting) duration, pack (s)">Hiss</th>
+                <th className="st">Status</th>
               </tr>
             </thead>
             <tbody>
               {rs.map((r, j) => (
-                <tr key={r.at + '-' + j}>
-                  <td>{hhmm(r.at, true)}</td>
+                <tr key={`${r.rx_boot ?? 0}:${r.rx_seq ?? 'x'}:${r.at}:${j}`}>
+                  <td>{hhmmss(r.at)}</td><td>{r.t_s}</td>
                   <td>{r.T1.toFixed(1)}</td><td>{r.T2.toFixed(1)}</td><td>{r.T3.toFixed(1)}</td>
                   <td>{r.V1.toFixed(3)}</td><td>{r.V2.toFixed(3)}</td><td>{r.V3.toFixed(3)}</td>
-                  <td>{r.swell_pct.toFixed(1)}</td><td>{r.hiss_s}</td>
-                  <td style={{ color: espColor(r.status), fontWeight: 600 }}>{r.status}</td>
+                  <td>{r.hiss_s}</td>
+                  <td className="st" style={{ color: espColor(r.status) }}>{r.status}</td>
                 </tr>
               ))}
             </tbody>

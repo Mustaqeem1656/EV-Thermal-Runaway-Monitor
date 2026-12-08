@@ -31,3 +31,5 @@ Thumbs.db
 
 # Trained classifier files (large; regenerate with: python -m ml.train_classifier)
 *.joblib
+
+.claude/

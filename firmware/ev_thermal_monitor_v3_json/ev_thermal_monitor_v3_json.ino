@@ -5,17 +5,26 @@
   Hardware (v3):
     DS18B20 x3 (parallel) ... DATA -> GPIO 4 (one 4.7k pull-up to 3V3)
     Pots x3 (cell voltage) .. middle pins -> GPIO 34 / 35 / 32
-    Flex sensor (optional) .. GPIO 39 (VN), 47k from GPIO 39 to GND  (tie GPIO 39 to GND if not fitted)
+    Flex sensor (cell 2) .... leg 1 -> 3V3, leg 2 -> GPIO 39 (VN), 47k from GPIO 39 to GND
+                              (resting value < 100 at start-up = not fitted: swelling 0, only via 'w')
     INMP441 I2S mic ......... SCK -> GPIO 26, WS -> GPIO 25, SD -> GPIO 33, L/R -> GND, VDD -> 3V3
-    2-ch relay module ....... IN1 -> GPIO 18 (heater / "pack"), IN2 -> GPIO 19 (fan), VCC -> VIN (5 V)
+                              (also checks that the fan can be heard when it is switched on)
+    2-ch relay module ....... IN1 -> GPIO 18 (heater / "pack"), IN2 -> GPIO 19 (fan, 12 V adapter), VCC -> VIN (5 V)
     BOOT button (GPIO 0) .... reset after CRITICAL
   No OLED, buzzer or LEDs.
 
   Libraries: OneWire, DallasTemperature  (Tools > Manage Libraries)
 
+  Settings (top of the code):
+    FLEX_GAIN = 6.0           swell_pct = |raw - restFlex| / 4095 * 100 * FLEX_GAIN  (below 0.5 % = noise)
+    FLEX_WARN / FLEX_CRIT     25 % -> +1 point, 50 % -> +2 points (fan on); cell 2 only
+    FAN_DETECT_FACTOR = 1.25  fan "heard" when the mic level with the fan on >= resting level x this
+                              (checked at start-up and every ~3 s while the fan is on)
+
   Output: one JSON object per line (newline-delimited JSON), e.g.
     {"type":"data","t_s":12,"T":[26.1,26.4,25.9],"V":[3.701,3.698,3.702],"swell_pct":0.0,"hiss_s":0,
-     "status":"NORMAL","pack_on":true,"fan_on":false}
+     "status":"SUSPICIOUS","pack_on":true,"fan_on":true,"fan_detected":true}
+  fan_detected: true / false, or null before the first fan test.
   Other lines: {"type":"info","msg":"..."} and {"type":"result",...}
 
   Serial commands:
@@ -49,6 +58,8 @@ const bool RELAY_ACTIVE_LOW = true;
 float MIC_LOUD_FACTOR = 3.0;   // "loud" = louder than this x resting level (raise to 4-5 in a noisy room)
 float FLEX_WARN = 25.0;        // swell % for +1 (no fan on its own)
 float FLEX_CRIT = 50.0;        // swell % for +2 -> SUSPICIOUS, fan on
+float FLEX_GAIN = 6.0;         // swell % = |raw - rest| / 4095 * 100 * FLEX_GAIN
+float FAN_DETECT_FACTOR = 1.25;  // fan heard when its mic level >= resting level x this
 const float HISS_FRACTION = 0.6;   // a second counts as hiss when >= 60 % of it is loud
 const float T_ACTIVE      = 30.0;  // temperature checks only count once a cell is above this (no warnings at room temp)
 const float T_CUT_ABS     = 60.0;  // safety backup: always cut above this
@@ -90,6 +101,9 @@ bool compareMode = false;
 bool oldAlarmLatched = false;
 bool packOn = true;
 bool fanOn = false;
+int  fanDetected = -1;           // -1 = not tested yet (null), 0 = not heard, 1 = heard
+double fanQuietSum = 0;          // RMS of non-loud mic chunks while the fan is on
+int  fanQuietN = 0;
 
 unsigned long bootMs, nextTick;
 // stopwatch
@@ -157,14 +171,18 @@ void learnResting() {
   averageMic(300);                       // discard start-up samples
   restRms = max(1.0f, averageMic(2000));
   restFlex = readFlexRaw();
-  flexEnabled = restFlex > 100;          // GPIO 39 tied to GND -> flex sensor not fitted
+  flexEnabled = restFlex >= 100;         // below 100 -> flex sensor not fitted
   // learn the fan's own noise so the fan turning on is never mistaken for a hiss
   relayWrite(PIN_RELAY_FAN, true);
   delay(1200);
   fanRms = max(restRms, averageMic(1500));
   relayWrite(PIN_RELAY_FAN, fanOn);
-  info("Resting mic level = %.0f  with fan = %.0f  resting flex = %d%s",
-                restRms, fanRms, restFlex, flexEnabled ? "" : "  (flex sensor not fitted: swelling only via 'w')");
+  fanDetected = fanRms >= restRms * FAN_DETECT_FACTOR ? 1 : 0;
+  fanQuietSum = 0; fanQuietN = 0;
+  info("Resting mic level = %.0f  with fan = %.0f  resting flex = %d", restRms, fanRms, restFlex);
+  if (!flexEnabled) info("Flex sensor not fitted (resting value below 100): swelling 0, only via 'w'");
+  if (fanDetected) info("Fan detected at start-up (heard by mic)");
+  else info("WARNING: fan NOT detected at start-up - check 12 V adapter, relay CH2 and fan wiring");
 }
 
 int pointsRise(float cPerMin) { return cPerMin >= 5 ? 2 : (cPerMin >= 2 ? 1 : 0); }
@@ -250,8 +268,23 @@ void loop() {
   if ((long)(millis() - nextTick) < 0) {
     float rms = readMicChunk();
     float base = fanOn ? fanRms : restRms;
-    if (rms > MIC_LOUD_FACTOR * base) loudChunks++;
+    bool loud = rms > MIC_LOUD_FACTOR * base;
+    if (loud) loudChunks++;
     totalChunks++;
+    // fan check: average the non-loud chunks while the fan is on, decide every ~3 s (60 chunks)
+    if (!fanOn) { fanQuietSum = 0; fanQuietN = 0; }
+    else if (!loud) {
+      fanQuietSum += rms; fanQuietN++;
+      if (fanQuietN >= 60) {
+        int heard = (fanQuietSum / fanQuietN) >= restRms * FAN_DETECT_FACTOR ? 1 : 0;
+        if (heard != fanDetected) {
+          if (heard) info("Fan detected (heard by mic)");
+          else info("WARNING: fan is switched on but NOT detected - check 12 V adapter and fan wiring");
+        }
+        fanDetected = heard;
+        fanQuietSum = 0; fanQuietN = 0;
+      }
+    }
     return;
   }
   nextTick += 1000;
@@ -283,8 +316,8 @@ void loop() {
   // swelling from the flex sensor
   float realSwell = 0;
   if (flexEnabled) {
-    realSwell = fabs((float)readFlexRaw() - restFlex) / restFlex * 100.0;
-    if (realSwell < 1.5) realSwell = 0;              // ignore tiny jitter
+    realSwell = fabs((float)readFlexRaw() - restFlex) / 4095.0 * 100.0 * FLEX_GAIN;
+    if (realSwell < 0.5) realSwell = 0;              // ignore noise
   }
   swellPct = max(realSwell, fakeSwellLevel);
 
@@ -349,8 +382,9 @@ void loop() {
   Serial.printf("{\"type\":\"data\",\"t_s\":%lu,"
                 "\"T\":[%.2f,%.2f,%.2f],\"V\":[%.3f,%.3f,%.3f],"
                 "\"swell_pct\":%.1f,\"hiss_s\":%d,"
-                "\"status\":\"%s\",\"pack_on\":%s,\"fan_on\":%s}\n",
+                "\"status\":\"%s\",\"pack_on\":%s,\"fan_on\":%s,\"fan_detected\":%s}\n",
                 (millis() - bootMs) / 1000, T[0], T[1], T[2], V[0], V[1], V[2],
                 swellPct, hissSeconds, status,
-                packOn ? "true" : "false", fanOn ? "true" : "false");
+                packOn ? "true" : "false", fanOn ? "true" : "false",
+                fanDetected < 0 ? "null" : (fanDetected ? "true" : "false"));
 }

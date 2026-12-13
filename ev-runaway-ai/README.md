@@ -6,6 +6,8 @@ ev-runaway-ai/
   frontend/       3D dashboard (Vite + React Three Fiber); talks to the backend on http://127.0.0.1:8000
   start_live.bat  backend on the real ESP32 (COM5) + dashboard + browser
   start_demo.bat  backend simulator (no hardware) + dashboard + browser
+  start_live.sh   macOS: same as start_live.bat (port = first /dev/cu.usbserial* or /dev/cu.SLAB*)
+  start_demo.sh   macOS: same as start_demo.bat
 ```
 
 ## 0. Quick start (one command)
@@ -15,6 +17,8 @@ ev-runaway-ai/
 | **Live, with the ESP32** | Plug in the ESP32, **close the Arduino IDE Serial Monitor**, double-click `start_live.bat` |
 | ESP32 on another COM port | open a terminal in `ev-runaway-ai` and run `start_live.bat COM7` (or change `SERIAL_PORT` in `backend/config.py`) |
 | **Demo, no hardware** | double-click `start_demo.bat`; the Normal / Warming / Hot module / Critical fault pills switch the simulated fault |
+
+**macOS:** `./start_live.sh` (or `./start_live.sh /dev/cu.usbserial-0001`) and `./start_demo.sh`; both run in one Terminal window, Ctrl+C stops everything. Setup: see section 4.
 
 Two windows open (backend, dashboard) and the browser opens http://127.0.0.1:5173/. Close the two windows to stop.
 The first report of a session takes about 1 minute while the language model warms up; after that a new report takes about 5 s and a remembered one about 30 ms.
@@ -32,7 +36,7 @@ Then start with `start_live.bat COMx`, or set `SERIAL_PORT = "COMx"` in `backend
 
 One JSON object per line at 115200 baud:
 ```
-{"type":"data","t_s":12,"T":[26.1,26.4,25.9],"V":[3.701,3.698,3.702],"swell_pct":0.0,"hiss_s":0,"status":"NORMAL","pack_on":true,"fan_on":false}
+{"type":"data","t_s":12,"T":[26.1,26.4,25.9],"V":[3.701,3.698,3.702],"swell_pct":0.0,"hiss_s":0,"status":"NORMAL","pack_on":true,"fan_on":false,"fan_detected":null}
 {"type":"info","msg":"DS18B20 sensors found: 3"}
 {"type":"result","suspicious_s":10,"critical_s":29,"old_alarm_s":251,"early_warning_s":241}
 ```
@@ -40,6 +44,10 @@ Boot noise ("ets Jul 29 2019", "rst:0x1", ...) and broken lines are ignored by t
 dashboard's **Serial monitor** tab (last 500 lines). Old CSV lines are still accepted. The firmware no longer sends
 S1-S3 / total / oldAlarm; the backend recomputes them from T, V, swell and hiss (same points table), so the classifier
 is unchanged. `status`, `pack_on` and `fan_on` always come from the ESP32.
+`swell_pct` is the flex sensor on cell 2 (M6): +1 point from 25 %, +2 (fan on) from 50 %.
+`fan_detected` is the ESP32's microphone check of the fan: `true` (heard), `false` (switched on but not heard) or
+`null` (not tested yet). The System status card shows "Fan on · detected", "Fan on · NOT detected" (amber, plus an
+alert) or "Fan off". The info lines "Fan detected..." and "WARNING: fan ... NOT detected" also become alerts.
 
 ### Cell mapping (real rig → 3D pack)
 
@@ -62,6 +70,8 @@ is unchanged. `status`, `pack_on` and `fan_on` always come from the ESP32.
   Click an alert or an earlier event to open its report.
 * Bottom card tabs **Overview / Log**. Log has **Readings** (last 200 rows, newest first, pause, CSV export) and
   **Serial monitor** (the raw ESP32 lines, like the Arduino Serial Monitor).
+* **UI size S / M / L** in the top bar (saved in the browser). The panels scale with the window (designed at 1360×860,
+  bigger on large / Retina screens); M fits the window, L makes text bigger still.
 * The dashboard never sends anything to the ESP32. The only commands it sends switch the *simulated* fault in demo mode.
 
 > ## ⚠️ Safety rule
@@ -149,6 +159,25 @@ python setup_models.py            # downloads MiniLM + Qwen2.5-1.5B-Instruct (~3
 ```
 
 `requirements.txt` includes `triton-windows`, which lets the LLM run as a compiled CUDA graph (about 10× faster per word). The first LLM start also saves the merged model once (`models/qwen_merged/`, ~3 GB).
+
+### macOS (Apple Silicon)
+
+```bash
+cd ev-runaway-ai
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install torch                 # the normal macOS wheel includes Apple "mps" GPU support
+cd backend
+pip install -r requirements.txt
+python setup_models.py
+cd ../frontend && npm install && cd ..
+chmod +x start_live.sh start_demo.sh
+```
+
+Copy `backend/models/qwen_merged/` from the Windows PC (or let the first start merge it). The LLM picks its device by
+itself: CUDA if present, else Apple **mps** (float16), else CPU. The backend log shows `LLM device: mps (torch.float16)`
+at startup. torch.compile / CUDA graphs are only used on CUDA. Time per report: `cd backend && python -m llm.benchmark`.
+Serial port: `ls /dev/cu.*` (CP210x shows as `/dev/cu.SLAB_USBtoUART` or `/dev/cu.usbserial-XXXX`).
 
 After this **everything runs offline**. `config.py` sets `HF_HUB_OFFLINE=1`, and ChromaDB telemetry is turned off.
 

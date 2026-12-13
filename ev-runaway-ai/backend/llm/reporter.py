@@ -3,7 +3,7 @@
 generate_report(snapshot, knowledge_chunks) -> str
     snapshot = {"reading": <ESP32 row dict>, "result": <classifier.predict() output>}
 The adapter is merged into the base model once (models/qwen_merged) and that merged model is loaded
-in bf16/fp16 on the GPU. Works on CPU too (slower). Greedy decoding, KV cache, max 300 new tokens.
+in bf16/fp16 on a CUDA GPU, fp16 on Apple Silicon (mps), fp32 on CPU (slowest). Greedy decoding, KV cache, max 300 new tokens.
 """
 from __future__ import annotations
 
@@ -36,6 +36,16 @@ def merge_adapter(dtype=None) -> Path:
     return C.MERGED_DIR
 
 
+def pick_device():
+    """CUDA if available, else Apple Silicon "mps" (float16), else CPU (float32)."""
+    import torch
+    if torch.cuda.is_available():
+        return "cuda", (torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16)
+    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        return "mps", torch.float16
+    return "cpu", torch.float32
+
+
 class Reporter:
     def __init__(self):
         self._lock = threading.Lock()
@@ -56,11 +66,7 @@ class Reporter:
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer
             t0 = time.time()
-            self.device = "cuda" if torch.cuda.is_available() else "cpu"
-            if self.device == "cuda":
-                self.dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
-            else:
-                self.dtype = torch.float32
+            self.device, self.dtype = pick_device()
             if (C.ADAPTER_DIR / "adapter_config.json").exists():
                 if not (C.MERGED_DIR / "config.json").exists():
                     merge_adapter()                    # one-time step, then reused on every start
@@ -73,13 +79,13 @@ class Reporter:
             self.model = AutoModelForCausalLM.from_pretrained(
                 str(path), dtype=self.dtype, attn_implementation="sdpa").to(self.device).eval()
             self.model.generation_config.pad_token_id = self.tok.eos_token_id
-            gpu = torch.cuda.get_device_name(0) if self.device == "cuda" else "-"
+            gpu = torch.cuda.get_device_name(0) if self.device == "cuda" else "Apple GPU" if self.device == "mps" else "-"
             log.info("LLM loaded: device=%s (%s) dtype=%s model=%s adapter_merged=%s in %.1fs",
                      self.device, gpu, str(self.dtype).replace("torch.", ""), path, self.adapter_loaded,
                      time.time() - t0)
-            if self.device != "cuda":
+            if self.device == "cpu":
                 log.warning("LLM is running on the CPU: reports will be slow")
-            elif C.LLM_COMPILE:
+            elif self.device == "cuda" and C.LLM_COMPILE:   # static cache + torch.compile: CUDA only
                 from transformers import StaticCache
                 self.cache = StaticCache(config=self.model.config, max_cache_len=C.LLM_CACHE_LEN)
             return self

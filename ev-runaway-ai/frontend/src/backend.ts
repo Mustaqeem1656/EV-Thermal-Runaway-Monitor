@@ -19,6 +19,7 @@ export interface Reading {
   status: 'NORMAL' | 'SUSPICIOUS' | 'CRITICAL' | string
   packOn?: number
   fan_on?: number
+  fan_detected?: boolean | null // ESP32 mic check of the fan: null = not tested yet
   rx_ts?: number // backend receive time of the ESP32 line (epoch s, ms precision)
   rx_seq?: number // backend row id: one per ESP32 data line, used to drop duplicates
   rx_boot?: number // backend run id: rx_seq restarts at 1 when the backend restarts
@@ -98,6 +99,7 @@ function applyReading(r: Reading) {
 let lastStatus: string | null = null
 let lastPack: number | null = null
 let lastSwell: number | null = null
+let lastFanMissing = false
 let lastConn: ConnState | null = null
 const toReading = (raw: any, fallbackAt: number): Reading => ({ ...raw, at: raw.rx_ts != null ? raw.rx_ts * 1000 : fallbackAt })
 // Duplicate = a row with the same (rx_boot, rx_seq) AND the same ESP32 t_s is already in the buffer.
@@ -122,6 +124,9 @@ function onReading(msg: any) {
   if (lastSwell !== null && sw(r.swell_pct) > sw(lastSwell))
     addAlert({ at: r.at, lvl: sw(r.swell_pct) === 2 ? 'critical' : 'warning', msg: `M6 (cell 2) swelling ${r.swell_pct.toFixed(0)} %`, tag: 'Swelling' })
   lastSwell = r.swell_pct
+  const fanMissing = !!r.fan_on && r.fan_detected === false
+  if (fanMissing && !lastFanMissing) addAlert({ at: r.at, lvl: 'warning', msg: 'Fan is on but NOT detected by the mic', tag: 'Fan' })
+  lastFanMissing = fanMissing
   lastStatus = r.status
   lastPack = r.packOn ?? null
 }
@@ -131,6 +136,16 @@ function setConnection(c: any) {
   if (lastConn && lastConn !== c.state && (c.state === 'disconnected' || lastConn === 'disconnected'))
     addAlert({ at: Date.now(), lvl: c.state === 'disconnected' ? 'warning' : 'info', msg: c.state === 'disconnected' ? `ESP32 disconnected${c.port ? ' (' + c.port + ')' : ''} · retrying every 2 s` : `ESP32 connected${c.port ? ' (' + c.port + ')' : ''}`, tag: 'USB' })
   lastConn = c.state
+}
+
+// ESP32 info lines about the fan mic check -> alerts
+function onSerial(l: SerialLine) {
+  store.serial = [...store.serial.slice(-499), l]
+  if (l.kind !== 'info') return
+  let m = ''
+  try { m = JSON.parse(l.line).msg ?? '' } catch { return }
+  if (/fan.*not detected/i.test(m)) addAlert({ at: l.ts * 1000, lvl: 'warning', msg: m.replace(/^WARNING:\s*/i, ''), tag: 'Fan' })
+  else if (/^fan detected/i.test(m)) addAlert({ at: l.ts * 1000, lvl: 'info', msg: m, tag: 'Fan' })
 }
 
 const PRIO_LVL = (p: string): Alert['lvl'] => (p === 'critical' ? 'critical' : p === 'high' || p === 'medium' ? 'warning' : 'info')
@@ -199,7 +214,7 @@ function connect() {
     const msg = JSON.parse(m.data)
     if (msg.type === 'reading') onReading(msg)
     else if (msg.type === 'event') onEvent(msg.event)
-    else if (msg.type === 'serial') store.serial = [...store.serial.slice(-499), msg.line]
+    else if (msg.type === 'serial') onSerial(msg.line)
     else if (msg.type === 'connection') setConnection(msg.connection)
     emit()
   }
@@ -282,9 +297,9 @@ export function cellStats(k: number) {
 }
 
 export function readingsCsv(): string {
-  const head = 'rx_time,t_s,T M5 (Cell 1) C,T M6 (Cell 2) C,T M7 (Cell 3) C,V M5 (Cell 1) V,V M6 (Cell 2) V,V M7 (Cell 3) V,Swell M6 (Cell 2) %,Hiss pack s,Status,Pack on,Fan on'
+  const head = 'rx_time,t_s,T M5 (Cell 1) C,T M6 (Cell 2) C,T M7 (Cell 3) C,V M5 (Cell 1) V,V M6 (Cell 2) V,V M7 (Cell 3) V,Swell M6 (Cell 2) %,Hiss pack s,Status,Pack on,Fan on,Fan detected'
   const rows = store.readings.map((r) =>
-    [new Date(r.at).toISOString(), r.t_s, r.T1, r.T2, r.T3, r.V1, r.V2, r.V3, r.swell_pct, r.hiss_s, r.status, r.packOn ?? '', r.fan_on ?? ''].join(','),
+    [new Date(r.at).toISOString(), r.t_s, r.T1, r.T2, r.T3, r.V1, r.V2, r.V3, r.swell_pct, r.hiss_s, r.status, r.packOn ?? '', r.fan_on ?? '', r.fan_detected ?? ''].join(','),
   )
   return [head, ...rows].join('\n')
 }

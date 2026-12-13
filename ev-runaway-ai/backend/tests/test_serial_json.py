@@ -19,6 +19,9 @@ def test_data_line_maps_to_internal_fields():
     assert (r["V1"], r["V2"], r["V3"]) == (3.701, 3.598, 3.702)
     assert r["swell_pct"] == 4.5 and r["hiss_s"] == 2
     assert r["status"] == "SUSPICIOUS" and r["packOn"] == 1 and r["fan_on"] == 1
+    assert r["fan_detected"] is None
+    for v in ("true", "false"):
+        assert classify_line(DATA[:-1] + f',"fan_detected":{v}}}')["row"]["fan_detected"] is (v == "true")
 
 
 def test_info_result_boot_and_broken_lines():
@@ -47,7 +50,7 @@ def test_cell_mapping_t1_goes_to_m6():
     assert mods["M6"]["swell_pct"] == 4.5 and mods["M5"]["swell_pct"] is None and mods["M7"]["swell_pct"] is None
     for k in ("M1", "M2", "M3", "M4", "M8"):
         assert mods[k] == {"module": k, "live": False, "cell": None}       # no fake numbers
-    assert m["pack"] == {"hiss_s": 2, "status": "SUSPICIOUS", "pack_on": True, "fan_on": True}
+    assert m["pack"] == {"hiss_s": 2, "status": "SUSPICIOUS", "pack_on": True, "fan_on": True, "fan_detected": None}
 
 
 class FakePort:

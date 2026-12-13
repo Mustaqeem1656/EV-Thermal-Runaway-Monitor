@@ -16,7 +16,9 @@
 html, body, #root { margin: 0; height: 100%; background: var(--bg); color: var(--ivory); overflow: hidden; }
 button { font-family: inherit; }
 .app { position: fixed; inset: 0; }
-.overlay { position: absolute; inset: 0; pointer-events: none; }
+/* --ui is set from the window size x the S/M/L choice (Dashboard.tsx useUiScale); scale() sizes every px inside the same way in Chrome and Safari */
+.overlay { position: absolute; left: 0; top: 0; width: calc(100vw / var(--ui, 1)); height: calc(100vh / var(--ui, 1)); transform: scale(var(--ui, 1)); transform-origin: 0 0; pointer-events: none; }
+.sizes button { padding: 5px 10px; font-size: 12px; }
 
 /* top bar */
 .topbar { position: absolute; left: 20px; right: 20px; top: 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; backdrop-filter: blur(10px); pointer-events: auto; }
@@ -61,8 +63,8 @@ button { font-family: inherit; }
 .hist { flex: 1; width: 100%; margin-top: 8px; }
 
 /* floating 3D labels */
-.temp-label { white-space: nowrap; padding: 3px 9px; font-size: 11px; border-radius: 999px; background: #1a1b18e8; border: 1px solid #8e8f67; color: #efe9dc; font-variant-numeric: tabular-nums; pointer-events: none; font-weight: 600; }
-.fault-label { white-space: nowrap; padding: 5px 12px; font-size: 12px; font-weight: 700; border-radius: 999px; color: #1a1b18; letter-spacing: 0.4px; pointer-events: none; }
+.temp-label { white-space: nowrap; padding: calc(3px * var(--ui, 1)) calc(9px * var(--ui, 1)); font-size: calc(11px * var(--ui, 1)); border-radius: 999px; background: #1a1b18e8; border: 1px solid #8e8f67; color: #efe9dc; font-variant-numeric: tabular-nums; pointer-events: none; font-weight: 600; }
+.fault-label { white-space: nowrap; padding: calc(5px * var(--ui, 1)) calc(12px * var(--ui, 1)); font-size: calc(12px * var(--ui, 1)); font-weight: 700; border-radius: 999px; color: #1a1b18; letter-spacing: 0.4px; pointer-events: none; }
 
 /* ---- live backend additions (same card language) ---- */
 .rightcard { padding-top: 14px; }
@@ -96,7 +98,7 @@ button { font-family: inherit; }
 .logscroll { flex: 1; overflow: auto; border-radius: 12px; background: #141512; scrollbar-width: thin; scrollbar-color: #3a3b35 transparent; }
 .logscroll:has(.logt) { overflow-x: hidden; }
 .logt { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
-.logt col.c-time { width: 84px; } .logt col.c-ts { width: 42px; } .logt col.c-hiss { width: 34px; } .logt col.c-status { width: 76px; }
+.logt col.c-time { width: 84px; } .logt col.c-ts { width: 42px; } .logt col.c-hiss { width: 34px; } .logt col.c-swell { width: 70px; } .logt col.c-status { width: 76px; }
 .logt th { position: sticky; top: 0; z-index: 1; background: #1d1e1a; color: var(--muted); font-weight: 600; text-align: right; padding: 5px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; cursor: help; }
 .logt td { text-align: right; padding: 3px 3px; border-top: 1px solid #22231f; color: var(--ivory2); white-space: nowrap; overflow: hidden; text-overflow: clip; }
 .logt .st { position: sticky; right: 0; background: #141512; text-align: center; font-weight: 600; font-size: 10px; letter-spacing: .02em; }

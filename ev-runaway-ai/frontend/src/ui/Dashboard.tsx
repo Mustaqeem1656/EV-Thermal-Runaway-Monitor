@@ -82,6 +82,8 @@ const hhmm = (ms: number, sec = false) => {
 }
 const hhmmss = (ms: number) => `${hhmm(ms, true)}.${String(Math.floor(ms % 1000)).padStart(3, '0')}`
 const espColor = (s?: string) => (s === 'CRITICAL' ? C.red : s === 'SUSPICIOUS' ? C.amber : C.olive2)
+const swellColor = (v?: number) => (v == null ? undefined : v >= SWELL_SERIOUS ? C.red : v >= SWELL_WARN ? C.amber : undefined)
+const fanText = (on: boolean, det?: boolean | null) => (!on ? 'Fan off' : det === true ? 'Fan on · detected' : det === false ? 'Fan on · NOT detected' : 'Fan on')
 const consColor = (c?: string | null) => (c === 'mismatch' ? C.amber : c ? C.olive2 : C.muted)
 
 function Spark({ data, color, unit, digits = 1 }: { data: number[]; color: string; unit: string; digits?: number }) {
@@ -126,13 +128,13 @@ function CellCard() {
       <div className="row"><span>Voltage</span><b>{st.V.toFixed(3)} V</b></div>
       <div className="row"><span>Voltage change · 10 s</span><b style={{ color: st.dV10 <= -0.05 ? C.amber : undefined }}>{st.dV10 >= 0 ? '+' : ''}{st.dV10.toFixed(3)} V</b></div>
       <div className="row"><span>Hotter than neighbours</span><b style={{ color: st.neigh >= 3 ? C.amber : undefined }}>{st.neigh >= 0 ? '+' : ''}{st.neigh.toFixed(1)} °C</b></div>
-      {st.swell != null && <div className="row"><span>Swelling (flex)</span><b style={{ color: st.swell >= SWELL_SERIOUS ? C.red : st.swell >= SWELL_WARN ? C.amber : undefined }}>{st.swell.toFixed(1)} %</b></div>}
+      {st.swell != null && <div className="row"><span>Swelling (flex)</span><b style={{ color: swellColor(st.swell) }}>{st.swell.toFixed(1)} %</b></div>}
       <Spark data={st.histT} color={C.ivory} unit="°C" />
       <Spark data={st.histV} color={C.olive2} unit="V" digits={3} />
       <div className="lbl" style={{ margin: '8px 0 2px' }}>Pack level</div>
       <div className="row"><span>Hiss (one mic, whole pack)</span><b>{pack.hiss_s} s</b></div>
       <div className="row"><span>ESP32 status</span><b style={{ color: espColor(pack.status) }}>{pack.status}</b></div>
-      <div className="row"><span>Fan · Pack</span><b>{pack.fan_on ? 'Fan on' : 'Fan off'} · {pack.packOn === 0 ? 'Cut (relay open)' : 'Connected'}</b></div>
+      <div className="row"><span>Fan · Pack</span><b style={{ color: pack.fan_on && pack.fan_detected === false ? C.amber : undefined }}>{fanText(!!pack.fan_on, pack.fan_detected)} · {pack.packOn === 0 ? 'Cut (relay open)' : 'Connected'}</b></div>
     </div>
   )
 }
@@ -211,7 +213,7 @@ function LogCard() {
           <table className="logt">
             <colgroup>
               <col className="c-time" /><col className="c-ts" />
-              <col /><col /><col /><col /><col /><col /><col className="c-hiss" /><col className="c-status" />
+              <col /><col /><col /><col /><col /><col /><col className="c-swell" /><col className="c-hiss" /><col className="c-status" />
             </colgroup>
             <thead>
               <tr>
@@ -219,6 +221,7 @@ function LogCard() {
                 <th title="ESP32 uptime t_s (seconds)">t_s</th>
                 <th title="Temperature M5 · Cell 1 (°C)">T M5</th><th title="Temperature M6 · Cell 2 (°C)">T M6</th><th title="Temperature M7 · Cell 3 (°C)">T M7</th>
                 <th title="Voltage M5 · Cell 1 (V)">V M5</th><th title="Voltage M6 · Cell 2 (V)">V M6</th><th title="Voltage M7 · Cell 3 (V)">V M7</th>
+                <th title="Swelling M6 · Cell 2, flex sensor (%)">Swell M6 %</th>
                 <th title="Hiss (gas venting) duration, pack (s)">Hiss</th>
                 <th className="st">Status</th>
               </tr>
@@ -229,6 +232,7 @@ function LogCard() {
                   <td>{hhmmss(r.at)}</td><td>{r.t_s}</td>
                   <td>{r.T1.toFixed(1)}</td><td>{r.T2.toFixed(1)}</td><td>{r.T3.toFixed(1)}</td>
                   <td>{r.V1.toFixed(3)}</td><td>{r.V2.toFixed(3)}</td><td>{r.V3.toFixed(3)}</td>
+                  <td style={{ color: swellColor(r.swell_pct) }}>{r.swell_pct?.toFixed(1)}</td>
                   <td>{r.hiss_s}</td>
                   <td className="st" style={{ color: espColor(r.status) }}>{r.status}</td>
                 </tr>
@@ -249,8 +253,29 @@ function LogCard() {
   )
 }
 
+// UI scale: the overlay is designed at 1360x860 CSS px and zoomed to the viewport, times the user's S / M / L choice
+const SIZES = { S: 0.9, M: 1, L: 1.15 } as const
+type Size = keyof typeof SIZES
+function useUiScale() {
+  const [size, setSize] = useState<Size>(() => (localStorage.getItem('uiSize') as Size) in SIZES ? (localStorage.getItem('uiSize') as Size) : 'M')
+  useEffect(() => {
+    localStorage.setItem('uiSize', size)
+    const apply = () => {
+      const fit = Math.min(innerWidth / 1360, innerHeight / 860)
+      // M = exactly fits the window (panels keep their share, the 3D view stays in the middle)
+      const z = Math.max(0.75, Math.min(fit * SIZES[size], 2))
+      document.documentElement.style.setProperty('--ui', z.toFixed(3))
+    }
+    apply()
+    addEventListener('resize', apply)
+    return () => removeEventListener('resize', apply)
+  }, [size])
+  return [size, setSize] as const
+}
+
 export function Dashboard({ t, dash, scenario, setScenario, onBack, online }: { t: number; dash: number; scenario: Scenario; setScenario: (s: Scenario) => void; onBack: () => void; online: boolean }) {
   const hover = useHover()
+  const [uiSize, setUiSize] = useUiScale()
   const [tab, setTab] = useState<'all' | 'warning' | 'critical'>('all')
   const [bottomTab, setBottomTab] = useState<'overview' | 'log'>('overview')
   const rightTab = store.rightTab
@@ -270,6 +295,8 @@ export function Dashboard({ t, dash, scenario, setScenario, onBack, online }: { 
   const hasLive = online && !!last
   const esp = hasLive ? last.status : null
   const fanOn = hasLive ? !!last.fan_on : level !== 'NORMAL' || live.swell >= SWELL_WARN || live.hiss >= 3
+  const fanMissing = hasLive && fanOn && last.fan_detected === false
+  const fanLabel = hasLive ? fanText(fanOn, last.fan_detected) : fanOn ? 'Fan on' : 'Fan off'
   const contactorsOpen = hasLive ? last.packOn === 0 : level === 'CRITICAL'
   const statusWord = hasLive ? (esp === 'NORMAL' ? 'Normal' : esp === 'SUSPICIOUS' ? 'Suspicious' : 'Critical') : level === 'NORMAL' ? 'Normal' : level === 'WARMING' ? 'Warming' : level === 'HOT' ? 'Hot' : 'Critical'
   const statusColor = hasLive ? espColor(esp!) : levelColor(level)
@@ -338,6 +365,11 @@ export function Dashboard({ t, dash, scenario, setScenario, onBack, online }: { 
           </div>
         ) : <div />}
         <div className="topright">
+          <div className="nav sizes" title="UI size">
+            {(Object.keys(SIZES) as Size[]).map((s) => (
+              <button key={s} className={uiSize === s ? 'on' : ''} onClick={() => setUiSize(s)} aria-label={`UI size ${s}`}>{s}</button>
+            ))}
+          </div>
           <div className="live" title={conn.source || 'built-in simulator (backend not reachable)'}>
             <span className="dot" style={{ background: connPill.dot, boxShadow: `0 0 0 3px ${connPill.dot}33` }} />{connPill.text}
           </div>
@@ -372,11 +404,11 @@ export function Dashboard({ t, dash, scenario, setScenario, onBack, online }: { 
         </div>
       </div>
 
-      <div className="card" style={{ left: 20, top: 330, width: 300, ...panel }}>
+      <div className="card" style={{ left: 20, top: 367, width: 300, ...panel }}>
         <h2>System status <small>↗</small></h2>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
           <div className="big" style={{ color: statusColor, fontSize: statusWord.length > 8 ? 32 : undefined }}>{statusWord}</div>
-          <span className="pill" style={{ background: fanOn ? '#d59a5522' : '#2a2b26', color: fanOn ? C.amber : C.ivory2 }}>{fanOn ? 'Fan on' : 'Fan off'}</span>
+          <span className="pill" title={fanMissing ? 'The ESP32 switched the fan on but the microphone cannot hear it' : undefined} style={{ background: fanMissing ? '#d59a5544' : fanOn ? '#d59a5522' : '#2a2b26', color: fanOn ? C.amber : C.ivory2, whiteSpace: 'nowrap' }}>{fanMissing && '⚠ '}{fanLabel}</span>
         </div>
         <div className="row"><span>Contactors</span><b>{contactorsOpen ? 'Open (isolated)' : 'Closed'}</b></div>
         <div className="row"><span>Hottest cell</span><b>M{hotI + 1} · Cell {cellOf(hotI)}</b></div>
@@ -421,7 +453,7 @@ export function Dashboard({ t, dash, scenario, setScenario, onBack, online }: { 
         </div>
       </div>
 
-      <div className="card" style={{ right: 20, top: 490, width: 330, ...panel }}>
+      <div className="card" style={{ right: 20, top: 512, width: 330, ...panel }}>
         <h2>Alerts <small>↗</small></h2>
         <div className="tabs">
           {(['all', 'warning', 'critical'] as const).map((k) => (
@@ -464,7 +496,7 @@ export function Dashboard({ t, dash, scenario, setScenario, onBack, online }: { 
             </div>
             <div className="sec">
               <div className="lbl">Swelling M6 · hiss pack</div>
-              <div className="mid">{live.swell.toFixed(0)}% · {live.hiss.toFixed(0)} s</div>
+              <div className="mid"><span style={{ color: swellColor(live.swell) }}>{live.swell.toFixed(0)}%</span> · {live.hiss.toFixed(0)} s</div>
               <div className="lbl">Flex (cell 2) + INMP441 mic</div>
             </div>
             <div className="sec">

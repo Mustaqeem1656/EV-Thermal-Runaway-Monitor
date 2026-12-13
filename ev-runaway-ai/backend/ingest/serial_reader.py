@@ -8,7 +8,7 @@
 
 The ESP32 prints newline-delimited JSON, one object per line:
     {"type":"data","t_s":12,"T":[..3..],"V":[..3..],"swell_pct":0.0,"hiss_s":0,"status":"NORMAL",
-     "pack_on":true,"fan_on":false}
+     "pack_on":true,"fan_on":false,"fan_detected":null}
     {"type":"info","msg":"..."}       {"type":"result", ...}
 plus boot noise ("ets Jul 29 2019", "rst:0x1", ...). Non-JSON lines are ignored for the pipeline
 but every line is kept in the raw serial log. Old CSV lines are still accepted as a fallback.
@@ -73,7 +73,9 @@ def json_data_to_row(obj: dict) -> dict | None:
                 "T1": T[0], "T2": T[1], "T3": T[2], "V1": V[0], "V2": V[1], "V3": V[2],
                 "swell_pct": float(obj.get("swell_pct", 0.0)), "hiss_s": int(obj.get("hiss_s", 0)),
                 "status": status if status in C.FW_STATUS else "NORMAL",
-                "packOn": int(bool(obj.get("pack_on", True))), "fan_on": int(bool(obj.get("fan_on", False)))}
+                "packOn": int(bool(obj.get("pack_on", True))), "fan_on": int(bool(obj.get("fan_on", False))),
+                # mic check of the fan: true / false / null (not tested yet)
+                "fan_detected": None if obj.get("fan_detected") is None else bool(obj["fan_detected"])}
     except (KeyError, TypeError, ValueError):
         return None
 
@@ -331,6 +333,7 @@ class SimSource:
         row["t_s"] = self.t
         row["true_fault"] = str(r["fault_type"])
         row["fan_on"] = int(row["status"] != "NORMAL")    # the firmware runs the fan from SUSPICIOUS up
+        row["fan_detected"] = True if row["fan_on"] else None   # simulated fan is always heard
         self._last = row
         self.t += 1
         return row

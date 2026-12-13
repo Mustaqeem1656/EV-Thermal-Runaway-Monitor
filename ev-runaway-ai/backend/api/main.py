@@ -118,7 +118,8 @@ def create_app(pipeline: Pipeline | None = None, source=None, warm_llm: bool = F
         runner.on_start = wire
         state.update(pipeline=p, runner=runner, clients=clients, serial_log=serial_log)
         if warm_llm and p.use_llm:  # load + warm up (compile) the LLM in the background so the first report is fast
-            from llm.reporter import get_reporter
+            from llm.reporter import get_reporter, pick_device
+            logging.getLogger("reporter").info("LLM device: %s (%s)", *pick_device())
             threading.Thread(target=get_reporter().warmup, daemon=True).start()
         if runner.default_source is not None:
             runner.start(runner.default_source)
@@ -140,6 +141,7 @@ def create_app(pipeline: Pipeline | None = None, source=None, warm_llm: bool = F
             "firmware_status": reading.get("status") if reading else None,
             "pack_on": reading.get("packOn") if reading else None,
             "fan_on": reading.get("fan_on") if reading else None,
+            "fan_detected": reading.get("fan_detected") if reading else None,
             "connection": r.connection(),
             "mapped": map_reading(reading),
             "esp32_result": getattr(r.source, "last_result", None),

@@ -28,5 +28,6 @@ def map_reading(row: dict | None) -> dict | None:
         "t_s": row.get("t_s"),
         "modules": modules,
         "pack": {"hiss_s": row.get("hiss_s"), "status": row.get("status"),
-                 "pack_on": bool(row.get("packOn", 1)), "fan_on": bool(row.get("fan_on", 0))},
+                 "pack_on": bool(row.get("packOn", 1)), "fan_on": bool(row.get("fan_on", 0)),
+                 "fan_detected": row.get("fan_detected")},
     }
